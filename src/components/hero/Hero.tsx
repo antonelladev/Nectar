@@ -274,13 +274,13 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
       ))}
 
       {/* Readability veil for the info column */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[3] w-[55%] bg-gradient-to-r from-black/25 via-black/5 to-transparent max-md:hidden" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[3] w-[55%] bg-gradient-to-r from-black/35 via-black/12 to-transparent max-md:hidden" />
 
       {/* LEFT: product information */}
       <div
         ref={infoRef}
         aria-live="polite"
-        className="absolute z-10 max-md:inset-x-5 max-md:bottom-[8.2rem] md:left-10 md:top-1/2 md:w-[min(30rem,32vw)] md:-translate-y-[46%] xl:left-16"
+        className="absolute z-10 [text-shadow:0_1px_18px_rgb(0_0_0/0.28)] max-md:inset-x-5 max-md:bottom-[8.2rem] md:left-10 md:top-1/2 md:w-[min(30rem,32vw)] md:-translate-y-[46%] xl:left-16"
       >
         <div data-info className="flex items-center gap-3 text-[var(--u-text)]/80">
           <span className="display text-2xl tabular-nums md:text-3xl">{pad(infoIndex + 1)}</span>
@@ -315,7 +315,7 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
 
       {/* RIGHT: size + add to bag */}
       <div className="absolute right-10 top-1/2 z-10 hidden w-[15.5rem] -translate-y-1/2 md:block xl:right-16">
-        <div className="glass rounded-[1.75rem] p-5" style={{ background: "color-mix(in oklab, var(--u-surface) 42%, transparent)" }}>
+        <div className="glass rounded-[1.75rem] p-5" style={{ background: "color-mix(in oklab, var(--u-surface) 58%, transparent)" }}>
           <p className="eyebrow text-[var(--u-text)]/70">Price</p>
           <p className="display mt-1 text-6xl tabular-nums" aria-live="polite">{money(price)}</p>
           {sizeGroup && (
@@ -421,7 +421,7 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
       <ParticleLayer items={layer("back")} depth={DEPTH.back} />
 
       <div className="pointer-events-none absolute inset-x-0 top-[46%] flex -translate-y-1/2 justify-center max-md:top-[31%] max-md:scale-[1.35]" aria-hidden="true">
-        <div data-depth={DEPTH.word} className="display flex overflow-hidden whitespace-nowrap leading-[0.8]" style={{ fontSize: `min(${wordSize}vw, 52vh)`, color: `color-mix(in oklab, ${theme.colors.accent} 34%, transparent)` }}>
+        <div data-depth={DEPTH.word} className="display flex overflow-hidden whitespace-nowrap leading-[0.8]" style={{ fontSize: `min(${wordSize}vw, 52vh)`, color: `color-mix(in oklab, ${theme.colors.accent} 22%, transparent)` }}>
           {letters.map((ch, i) => (
             <span key={i} data-letter className="inline-block" style={{ textShadow: "0 30px 80px rgb(0 0 0 / 0.12)" }}>{ch}</span>
           ))}
