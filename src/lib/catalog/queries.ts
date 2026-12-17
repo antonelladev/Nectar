@@ -124,3 +124,12 @@ export async function getPromotions(): Promise<Promotion[]> {
   if (error) throw error;
   return data.map((p) => ({ id: p.id, title: p.title, body: p.body, ctaLabel: p.cta_label, ctaHref: p.cta_href, image: p.image_path }));
 }
+
+export async function getScheduleConfig(): Promise<{ slotMinutes: number; leadMinutes: number; capacityPerSlot: number; daysAhead: number }> {
+  "use cache";
+  cacheTag(SETTINGS_TAG);
+  cacheLife("hours");
+  const { data, error } = await publicClient().from("schedule_config").select("*").single();
+  if (error) throw error;
+  return { slotMinutes: data.slot_minutes, leadMinutes: data.lead_minutes, capacityPerSlot: data.capacity_per_slot, daysAhead: data.days_ahead };
+}

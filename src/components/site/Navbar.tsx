@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Logo } from "@/components/brand/Logo";
 import { cartCount, useCart } from "@/lib/cart/store";
@@ -15,7 +15,6 @@ const LINKS = [
 ];
 
 export function Navbar() {
-  const pathname = usePathname();
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
   const mounted = useHydrated();
@@ -44,19 +43,9 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <ul className="hidden items-center gap-9 lg:flex">
-          {LINKS.map((l) => {
-            const active = l.href === pathname;
-            return (
-              <li key={l.href}>
-                <Link href={l.href} className="group relative py-2 text-[0.78rem] font-semibold uppercase tracking-[0.2em]" aria-current={active ? "page" : undefined}>
-                  {l.label}
-                  <span className={`absolute -bottom-0.5 left-0 h-[1.5px] w-full origin-left bg-current transition-transform duration-500 ease-[var(--ease-expo)] ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <Suspense fallback={<DesktopLinks pathname={null} />}>
+          <CurrentDesktopLinks />
+        </Suspense>
 
         <div className="flex items-center gap-2 md:gap-3">
           <button
@@ -133,5 +122,27 @@ function BagIcon() {
       <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" strokeLinejoin="round" />
       <path d="M9 8V6.5a3 3 0 0 1 6 0V8" strokeLinecap="round" />
     </svg>
+  );
+}
+
+function CurrentDesktopLinks() {
+  return <DesktopLinks pathname={usePathname()} />;
+}
+
+function DesktopLinks({ pathname }: { pathname: string | null }) {
+  return (
+    <ul className="hidden items-center gap-9 lg:flex">
+      {LINKS.map((l) => {
+        const active = l.href === pathname;
+        return (
+          <li key={l.href}>
+            <Link href={l.href} className="group relative py-2 text-[0.78rem] font-semibold uppercase tracking-[0.2em]" aria-current={active ? "page" : undefined}>
+              {l.label}
+              <span className={`absolute -bottom-0.5 left-0 h-[1.5px] w-full origin-left bg-current transition-transform duration-500 ease-[var(--ease-expo)] ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
