@@ -99,7 +99,7 @@ export function Navbar() {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 -z-10 flex flex-col justify-end bg-forest px-6 pb-12 pt-24 text-cream lg:hidden"
+            className="fixed inset-0 -z-10 flex flex-col justify-end bg-sage px-6 pb-12 pt-24 text-ink lg:hidden"
           >
             <ul className="space-y-1">
               {[...LINKS, { href: "/checkout", label: "Checkout" }].map((l, i) => (
@@ -108,7 +108,7 @@ export function Navbar() {
                 </motion.li>
               ))}
             </ul>
-            <p className="eyebrow mt-10 text-cream/60">Every sip, a new experience.</p>
+            <p className="eyebrow mt-10 text-ink/60">Every sip, a new experience.</p>
           </motion.div>
         )}
       </AnimatePresence>

@@ -5,11 +5,17 @@
   --font-serif: var(--font-instrument), Georgia, serif;
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
-  --color-forest: #12261a;
-  --color-forest-600: #294d32;
-  --color-cream: #f5f0e3;
-  --color-ink: #141210;
-  --color-nectar: #e9b949;
+  /* Brand: light, fresh foundation with pistachio and sage. Forest is now an accent, not a base. */
+  --color-ivory: #f7f4e9;
+  --color-cream: #e6ebd8;
+  --color-sage: #d7e3c2;
+  --color-pistachio: #a8bd91;
+  --color-forest: #526b48;
+  --color-forest-600: #415639;
+  --color-ink: #1d2118;
+  --color-nectar: #efd27a;
+  --color-butter: #f6e9a6;
+  --color-blush: #f2c9c4;
   --color-mist: #e8e4d8;
 
   --color-u-primary: var(--u-primary);
@@ -23,6 +29,7 @@
 }
 
 :root {
+  --logo-knockout: #f7f4e9;
   --u-primary: #294d32;
   --u-secondary: #8eab5d;
   --u-accent: #e3ebc8;
@@ -34,7 +41,7 @@
 html { -webkit-text-size-adjust: 100%; }
 html, body { overflow-x: clip; }
 body {
-  background: var(--color-cream);
+  background: var(--color-ivory);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

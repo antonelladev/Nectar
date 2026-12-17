@@ -40,7 +40,7 @@ export function ThankYou({ order, timezone, locale }: { order: PublicOrder; time
   }, []);
 
   return (
-    <div ref={ref} className="grain relative min-h-[100svh] overflow-clip bg-forest pb-20 pt-28 text-cream md:pt-36">
+    <div ref={ref} className="grain relative min-h-[100svh] overflow-clip bg-sage pb-20 pt-28 text-ink md:pt-36">
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[30%] h-[80vmin] w-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40 blur-[120px]" style={{ background: first?.secondary ?? "#8EAB5D" }} />
       {CONFETTI.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
@@ -56,7 +56,7 @@ export function ThankYou({ order, timezone, locale }: { order: PublicOrder; time
         </h1>
         <p data-ty-fade className="serif-accent mt-5 text-3xl text-nectar">{order.customer_name.split(" ")[0]}, your drinks are in good hands.</p>
         <div data-ty-fade className="mx-auto mt-10 inline-flex flex-col items-center rounded-[1.75rem] bg-cream/[0.07] px-8 py-5 ring-1 ring-cream/15">
-          <span className="eyebrow text-cream/60">Order number</span>
+          <span className="eyebrow text-ink/60">Order number</span>
           <span className="display mt-1 text-5xl tracking-wide md:text-6xl">{order.number}</span>
         </div>
       </div>
@@ -85,19 +85,19 @@ export function ThankYou({ order, timezone, locale }: { order: PublicOrder; time
         </section>
         <section className="flex flex-col gap-5">
           <div className="rounded-[2rem] bg-cream/[0.07] p-6 ring-1 ring-cream/15 md:p-8">
-            <p className="eyebrow text-cream/60">{order.fulfillment === "pickup" ? "Pickup" : "Delivery"}</p>
+            <p className="eyebrow text-ink/60">{order.fulfillment === "pickup" ? "Pickup" : "Delivery"}</p>
             <p className="display mt-2 text-3xl leading-tight first-letter:uppercase">{when}</p>
-            {order.delivery_address && <p className="mt-2 text-sm text-cream/70">{order.delivery_address}</p>}
+            {order.delivery_address && <p className="mt-2 text-sm text-ink/70">{order.delivery_address}</p>}
           </div>
           <div className="rounded-[2rem] bg-cream/[0.07] p-6 ring-1 ring-cream/15 md:p-8">
-            <p className="eyebrow text-cream/60">Payment</p>
+            <p className="eyebrow text-ink/60">Payment</p>
             <p className="mt-2 font-bold">{order.payment_method}</p>
-            <p className="mt-1 text-sm text-cream/60">Nothing has been charged online.</p>
+            <p className="mt-1 text-sm text-ink/60">Nothing has been charged online.</p>
           </div>
           <Link href="/" className="btn bg-cream text-forest hover:-translate-y-0.5">Back to NECTAR</Link>
         </section>
       </div>
-      <p className="relative mt-10 text-center text-xs text-cream/45">Keep this page or your order number handy. Status: {order.status}.</p>
+      <p className="relative mt-10 text-center text-xs text-ink/45">Keep this page or your order number handy. Status: {order.status}.</p>
     </div>
   );
 }

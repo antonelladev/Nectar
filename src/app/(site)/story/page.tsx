@@ -33,7 +33,7 @@ export default async function StoryPage() {
         </div>
       </header>
 
-      <section aria-label="The collection" className="relative overflow-hidden bg-forest py-16">
+      <section aria-label="The collection" className="relative overflow-hidden bg-sage py-16">
         <div className="flex justify-center px-5">
           {universes.map((u, i) => (
             <div key={u.id} className="relative -mx-4 h-56 w-40 shrink-0 md:-mx-6 md:h-96 md:w-72" style={{ transform: `translateY(${i % 2 ? 24 : 0}px)` }}>
@@ -53,14 +53,14 @@ export default async function StoryPage() {
         ))}
       </section>
 
-      <section className="bg-forest-600 py-24 text-cream md:py-32" aria-labelledby="values-title">
+      <section className="bg-pistachio py-24 text-ink md:py-32" aria-labelledby="values-title">
         <div className="mx-auto max-w-[1600px] px-5 md:px-10">
           <h2 id="values-title" className="display text-[clamp(3rem,8vw,7rem)]">{values.title}</h2>
           <ul className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {(values.items ?? []).map((v) => (
-              <li key={v.title} className="border-t border-cream/25 pt-6">
+              <li key={v.title} className="border-t border-ink/25 pt-6">
                 <h3 className="serif-accent text-4xl">{v.title}</h3>
-                <p className="mt-3 text-cream/75">{v.body}</p>
+                <p className="mt-3 text-ink/75">{v.body}</p>
               </li>
             ))}
           </ul>

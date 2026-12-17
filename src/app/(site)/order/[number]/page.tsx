@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Thank you", robots: { index: false, 
 
 export default function OrderPage(props: PageProps<"/order/[number]">) {
   return (
-    <Suspense fallback={<div className="min-h-[100svh] bg-forest" aria-busy="true" />}>
+    <Suspense fallback={<div className="min-h-[100svh] bg-ivory" aria-busy="true" />}>
       <OrderContent {...props} />
     </Suspense>
   );
