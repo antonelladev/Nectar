@@ -1,0 +1,245 @@
+[
+  {
+    "file": "public/assets/drinks/berry-dream.webp",
+    "source": "02_Drinks/berry-dream.webp",
+    "kind": "drink",
+    "width": 895,
+    "height": 1120,
+    "alpha": true,
+    "bytes": 101634
+  },
+  {
+    "file": "public/assets/drinks/caramel-cloud.webp",
+    "source": "02_Drinks/caramel-cloud.webp",
+    "kind": "drink",
+    "width": 895,
+    "height": 1120,
+    "alpha": true,
+    "bytes": 110234
+  },
+  {
+    "file": "public/assets/drinks/matcha-ritual.webp",
+    "source": "02_Drinks/matcha-ritual.webp",
+    "kind": "drink",
+    "width": 895,
+    "height": 1120,
+    "alpha": true,
+    "bytes": 119958
+  },
+  {
+    "file": "public/assets/drinks/strawberry-crush.webp",
+    "source": "02_Drinks/strawberry-crush.webp",
+    "kind": "drink",
+    "width": 895,
+    "height": 1120,
+    "alpha": true,
+    "bytes": 113072
+  },
+  {
+    "file": "public/assets/drinks/tropical-escape.webp",
+    "source": "02_Drinks/tropical-escape.webp",
+    "kind": "drink",
+    "width": 895,
+    "height": 1120,
+    "alpha": true,
+    "bytes": 109126
+  },
+  {
+    "file": "public/assets/drinks/vanilla-cloud.webp",
+    "source": "02_Drinks/vanilla-cloud.webp",
+    "kind": "drink",
+    "width": 895,
+    "height": 1120,
+    "alpha": true,
+    "bytes": 89088
+  },
+  {
+    "file": "public/assets/backgrounds/berry-bg.webp",
+    "source": "04_Backgrounds/berry-bg.webp",
+    "kind": "background",
+    "width": 1344,
+    "height": 756,
+    "alpha": false,
+    "bytes": 16184
+  },
+  {
+    "file": "public/assets/backgrounds/caramel-bg.webp",
+    "source": "04_Backgrounds/caramel-bg.webp",
+    "kind": "background",
+    "width": 1344,
+    "height": 756,
+    "alpha": false,
+    "bytes": 16892
+  },
+  {
+    "file": "public/assets/backgrounds/matcha-bg.webp",
+    "source": "04_Backgrounds/matcha-bg.webp",
+    "kind": "background",
+    "width": 1344,
+    "height": 756,
+    "alpha": false,
+    "bytes": 15544
+  },
+  {
+    "file": "public/assets/backgrounds/strawberry-bg.webp",
+    "source": "04_Backgrounds/strawberry-bg.webp",
+    "kind": "background",
+    "width": 1344,
+    "height": 756,
+    "alpha": false,
+    "bytes": 15106
+  },
+  {
+    "file": "public/assets/backgrounds/tropical-bg.webp",
+    "source": "04_Backgrounds/tropical-bg.webp",
+    "kind": "background",
+    "width": 1344,
+    "height": 756,
+    "alpha": false,
+    "bytes": 18476
+  },
+  {
+    "file": "public/assets/particles/strawberry.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r0c0",
+    "kind": "particle",
+    "width": 146,
+    "height": 177,
+    "alpha": true,
+    "bytes": 11240
+  },
+  {
+    "file": "public/assets/particles/strawberry-halves.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r0c1",
+    "kind": "particle",
+    "width": 214,
+    "height": 158,
+    "alpha": true,
+    "bytes": 11368
+  },
+  {
+    "file": "public/assets/particles/blueberry.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r0c2",
+    "kind": "particle",
+    "width": 130,
+    "height": 126,
+    "alpha": true,
+    "bytes": 5490
+  },
+  {
+    "file": "public/assets/particles/mango-slice.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r0c3",
+    "kind": "particle",
+    "width": 164,
+    "height": 155,
+    "alpha": true,
+    "bytes": 5054
+  },
+  {
+    "file": "public/assets/particles/passion-fruit.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r1c0",
+    "kind": "particle",
+    "width": 202,
+    "height": 164,
+    "alpha": true,
+    "bytes": 12136
+  },
+  {
+    "file": "public/assets/particles/tea-leaf.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r1c1",
+    "kind": "particle",
+    "width": 133,
+    "height": 165,
+    "alpha": true,
+    "bytes": 5646
+  },
+  {
+    "file": "public/assets/particles/matcha-powder.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r1c2",
+    "kind": "particle",
+    "width": 247,
+    "height": 223,
+    "alpha": true,
+    "bytes": 30046
+  },
+  {
+    "file": "public/assets/particles/ice-cube.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r1c3",
+    "kind": "particle",
+    "width": 150,
+    "height": 150,
+    "alpha": true,
+    "bytes": 8200
+  },
+  {
+    "file": "public/assets/particles/coffee-bean.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r2c0",
+    "kind": "particle",
+    "width": 145,
+    "height": 139,
+    "alpha": true,
+    "bytes": 7894
+  },
+  {
+    "file": "public/assets/particles/lavender.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r2c1",
+    "kind": "particle",
+    "width": 147,
+    "height": 201,
+    "alpha": true,
+    "bytes": 7792
+  },
+  {
+    "file": "public/assets/particles/whipped-cream.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r2c2",
+    "kind": "particle",
+    "width": 186,
+    "height": 169,
+    "alpha": true,
+    "bytes": 7154
+  },
+  {
+    "file": "public/assets/particles/caramel-splash.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r2c3",
+    "kind": "particle",
+    "width": 224,
+    "height": 183,
+    "alpha": true,
+    "bytes": 11348
+  },
+  {
+    "file": "public/assets/particles/milk-splash.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r3c0",
+    "kind": "particle",
+    "width": 229,
+    "height": 203,
+    "alpha": true,
+    "bytes": 11222
+  },
+  {
+    "file": "public/assets/particles/tapioca-pearl.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r3c1",
+    "kind": "particle",
+    "width": 124,
+    "height": 123,
+    "alpha": true,
+    "bytes": 4102
+  },
+  {
+    "file": "public/assets/particles/white-chocolate.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r3c2",
+    "kind": "particle",
+    "width": 145,
+    "height": 132,
+    "alpha": true,
+    "bytes": 3518
+  },
+  {
+    "file": "public/assets/particles/cookie-crumb.webp",
+    "source": "03_Ingredients/ingredients-sprite.png#r3c3",
+    "kind": "particle",
+    "width": 106,
+    "height": 101,
+    "alpha": true,
+    "bytes": 5264
+  }
+]
