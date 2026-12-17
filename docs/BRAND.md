@@ -11,8 +11,8 @@ Original mark designed for NECTAR (`src/components/brand/Logo.tsx`, `public/bran
 - **The Drop:** a single nectar drop whose inner highlight is cut as a crescent, which reads as a
   drop of liquid catching light *and* as a stylised "N" counter-curve. It works alone at 16 px
   (favicon, app icon, loading states).
-- **Wordmark:** `NECTAR` set in Big Shoulders 900 at optical size 72, tracking +0.04em. The
-  counter of the **A** is replaced by the Drop, which ties the two together.
+- **Wordmark:** `NECTAR` set in Big Shoulders 900 at optical size 72, tracking +0.04em, locked up
+  with the Drop at 92% cap height on its left.
 - Lock-ups: horizontal (drop + wordmark), wordmark only, drop only. Always one colour on a flavour
   background (the universe's text colour), or Forest/Cream on neutral surfaces.
 

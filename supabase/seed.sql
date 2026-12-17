@@ -202,3 +202,6 @@ insert into public.content_blocks (key, data) values
 
 insert into public.promotions (title, body, cta_label, cta_href, sort_order) values
  ('Vanilla Cloud is here', 'Our seasonal universe — soft vanilla bean, espresso and cream. For a limited time.', 'Try it', '/drinks/vanilla-cloud', 1);
+
+-- Midnight Mocha has no product photography yet: listed as "coming soon", not orderable until an image is uploaded.
+update public.products set available = false where slug = 'midnight-mocha';

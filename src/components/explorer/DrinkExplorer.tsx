@@ -1,0 +1,185 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { Product } from "@/lib/catalog/types";
+import { defaultSelection, unitPrice } from "@/lib/pricing";
+import { lineFromSelection } from "@/lib/cart/fromProduct";
+import { useCart } from "@/lib/cart/store";
+import { useMoney } from "@/components/site/StoreProvider";
+import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+
+gsap.registerPlugin(ScrollTrigger);
+
+type Content = { eyebrow?: string; title?: string; title_accent?: string; body?: string };
+
+export function DrinkExplorer({ products, content }: { products: Product[]; content: Content }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [progress, setProgress] = useState(0);
+  const reduced = useReducedMotion();
+  const money = useMoney();
+  const add = useCart((s) => s.add);
+
+  // Reveal on scroll.
+  useEffect(() => {
+    if (reduced || !sectionRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.from("[data-ex-head] > *", { y: 40, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: "[data-ex-head]", start: "top 80%" } });
+      gsap.from("[data-ex-card]", { y: 80, autoAlpha: 0, rotation: 2, duration: 1.2, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: trackRef.current, start: "top 85%" } });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, [reduced]);
+
+  // Progress indicator + mouse drag-to-scroll.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const onScroll = () => setProgress(track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth));
+    track.addEventListener("scroll", onScroll, { passive: true });
+    let down = false, startX = 0, startLeft = 0, moved = false;
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || (e.target as HTMLElement).closest("button")) return;
+      down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+      track.style.scrollSnapType = "none";
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 5) moved = true;
+      track.scrollLeft = startLeft - dx;
+    };
+    const onUp = () => { if (!down) return; down = false; track.style.scrollSnapType = ""; };
+    const onClick = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
+    track.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    track.addEventListener("click", onClick, true);
+    return () => {
+      track.removeEventListener("scroll", onScroll);
+      track.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      track.removeEventListener("click", onClick, true);
+    };
+  }, []);
+
+  const scrollBy = (dir: 1 | -1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.querySelector<HTMLElement>("[data-ex-card]");
+    track.scrollBy({ left: dir * ((card?.offsetWidth ?? 400) + 24), behavior: reduced ? "auto" : "smooth" });
+  };
+
+  return (
+    <section id="explorer" ref={sectionRef} className="relative scroll-mt-20 overflow-hidden bg-cream py-24 md:py-36" aria-labelledby="explorer-title">
+      <div className="mx-auto max-w-[1600px] px-5 md:px-10">
+        <div data-ex-head className="grid items-end gap-8 md:grid-cols-[1.2fr_1fr]">
+          <div>
+            <p className="eyebrow text-forest-600">{content.eyebrow ?? "Drink explorer"}</p>
+            <h2 id="explorer-title" className="mt-4 text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.85]">
+              <span className="display block">{content.title ?? "Six universes."}</span>
+              <span className="serif-accent block text-forest-600">{content.title_accent ?? "One sip away."}</span>
+            </h2>
+          </div>
+          <div className="md:pb-4">
+            <p className="max-w-md text-lg leading-relaxed text-ink/70">{content.body}</p>
+            <div className="mt-8 flex items-center gap-4">
+              <button type="button" onClick={() => scrollBy(-1)} aria-label="Scroll drinks left" className="grid h-14 w-14 place-items-center rounded-full ring-1 ring-ink/20 transition hover:bg-ink hover:text-cream">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="-scale-x-100"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+              <button type="button" onClick={() => scrollBy(1)} aria-label="Scroll drinks right" className="grid h-14 w-14 place-items-center rounded-full ring-1 ring-ink/20 transition hover:bg-ink hover:text-cream">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+              <div className="relative ml-2 h-[2px] flex-1 overflow-hidden rounded bg-ink/10" aria-hidden="true">
+                <div className="absolute inset-y-0 left-0 bg-ink transition-[width] duration-300" style={{ width: `${Math.max(12, progress * 100)}%` }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul
+        ref={trackRef}
+        className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-6 md:mt-20 md:cursor-grab md:px-10 md:active:cursor-grabbing"
+        style={{ scrollPaddingInline: "clamp(1.25rem, 2.5vw, 2.5rem)" }}
+        aria-label="Signature drinks"
+      >
+        {products.map((p, i) => (
+          <ExplorerCard key={p.id} product={p} index={i} price={money(unitPrice(p, defaultSelection(p)))} onAdd={() => add(lineFromSelection(p, defaultSelection(p)))} />
+        ))}
+        <li aria-hidden="true" className="w-1 shrink-0" />
+      </ul>
+    </section>
+  );
+}
+
+function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; index: number; price: string; onAdd: () => void }) {
+  const cardRef = useRef<HTMLLIElement>(null);
+  const c = p.theme.colors;
+  const comingSoon = !p.image;
+
+  const onMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !cardRef.current) return;
+    const r = cardRef.current.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+    gsap.to(cardRef.current.querySelector("[data-ex-cup]"), { x: nx * 18, y: ny * 12, rotation: nx * 4, duration: 0.8, ease: "power3.out" });
+    gsap.to(cardRef.current.querySelector("[data-ex-word]"), { x: -nx * 24, duration: 0.8, ease: "power3.out" });
+  };
+  const onLeave = () => {
+    if (!cardRef.current) return;
+    gsap.to(cardRef.current.querySelectorAll("[data-ex-cup], [data-ex-word]"), { x: 0, y: 0, rotation: 0, duration: 1, ease: "elastic.out(1, 0.7)" });
+  };
+
+  return (
+    <li
+      ref={cardRef}
+      data-ex-card
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="group relative flex h-[min(82vh,44rem)] w-[min(86vw,30rem)] shrink-0 snap-start flex-col overflow-hidden rounded-[2rem]"
+      style={{ background: `radial-gradient(120% 80% at 50% 30%, ${c.secondary}, ${c.primary} 60%, ${c.surface})`, color: c.text }}
+    >
+      <div className="grain pointer-events-none absolute inset-0" />
+      <div data-ex-word aria-hidden="true" className="display pointer-events-none absolute inset-x-0 top-[13%] text-center leading-none" style={{ color: c.accent, fontSize: `min(${Math.min(12, 46 / p.theme.word.length)}rem, ${Math.min(30, 128 / p.theme.word.length)}vw)` }}>
+        {p.theme.word}
+      </div>
+      <div className="relative z-10 flex items-start justify-between p-6 md:p-7">
+        <span className="display text-3xl tabular-nums opacity-80">{String(index + 1).padStart(2, "0")}</span>
+        {comingSoon ? (
+          <span className="glass rounded-full px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-[0.2em]">Coming soon</span>
+        ) : (
+          <span className="glass rounded-full px-3 py-1.5 text-sm font-bold tabular-nums">{price}</span>
+        )}
+      </div>
+      <div className="relative flex-1">
+        {p.image ? (
+          <div data-ex-cup className="absolute inset-x-0 bottom-0 top-[4%] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.04]">
+            <Image src={p.image} alt={`${p.name}, ${p.subtitle ?? ""}`} fill sizes="(max-width: 768px) 86vw, 30rem" className="object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]" />
+          </div>
+        ) : (
+          <div className="absolute inset-0 grid place-items-center px-10 text-center">
+            <p className="serif-accent text-3xl leading-tight opacity-90">A new universe is being poured.</p>
+          </div>
+        )}
+      </div>
+      <div className="relative z-10 p-6 pt-2 md:p-7 md:pt-2">
+        <p className="eyebrow opacity-75">{p.subtitle}</p>
+        <h3 className="display mt-1.5 text-5xl md:text-6xl">{p.name}</h3>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed opacity-80">{p.description}</p>
+        <div className="mt-5 flex gap-2.5">
+          <Link href={`/drinks/${p.slug}`} className="btn btn-ghost h-12 flex-1 px-4 text-[0.72rem]" style={{ color: c.text }}>
+            Explore universe
+          </Link>
+          {!comingSoon && (
+            <button type="button" onClick={onAdd} disabled={!p.available} className="btn h-12 flex-1 px-4 text-[0.72rem]" style={{ background: c.text, color: c.primary }}>
+              {p.available ? "Add to bag" : "Sold out"}
+            </button>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
