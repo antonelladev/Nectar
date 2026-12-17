@@ -82,3 +82,19 @@ new drink created in the admin (with images uploaded to Storage) becomes a new u
 
 Assets in `public/assets` are the normalised originals. Assets uploaded through the admin go to the
 Supabase Storage `media` bucket; the `theme`/`image_path` columns accept either form.
+
+## Admin dashboard (Phase 5)
+
+- `/admin/*` is protected twice: `src/proxy.ts` redirects signed-out visitors, and every page/action checks the staff role (`requirePage` / `requireRole`). Postgres RLS enforces the same roles a third time, so a forged request still fails.
+- Roles: **staff** (overview, orders), **manager** (+ products, categories, customization, schedule, content), **owner** (+ store settings, payment methods).
+- All admin queries run as the signed-in user through `serverClient()`; there is no service-role key at runtime. `scripts/create-owner.mjs` is the only code that uses `SUPABASE_SECRET_KEY`, run by hand to create the first owner.
+- Every mutation calls `updateTag()` for the affected cache tag (catalog, content, settings). The editor sees the change immediately; other visitors get it on their next request (stale-while-revalidate).
+- Option prices edited here are the prices `price_line()` charges; the browser never sends prices.
+- Product exclusions: the form posts all option ids plus the ticked ones; the action stores the difference.
+
+Create the first owner (never commit the password):
+
+```bash
+SUPABASE_URL=https://<project>.supabase.co SUPABASE_SECRET_KEY=<secret> NECTAR_ADMIN_PASSWORD='<strong password>' \
+  node scripts/create-owner.mjs you@example.com "Your Name" owner
+```
