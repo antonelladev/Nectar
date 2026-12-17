@@ -143,7 +143,7 @@ function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; i
       style={{ background: `radial-gradient(120% 80% at 50% 30%, ${c.secondary}, ${c.primary} 60%, ${c.surface})`, color: c.text }}
     >
       <div className="grain pointer-events-none absolute inset-0" />
-      <div data-ex-word aria-hidden="true" className="display pointer-events-none absolute inset-x-0 top-[13%] text-center leading-none" style={{ color: c.accent, fontSize: `min(${Math.min(12, 46 / p.theme.word.length)}rem, ${Math.min(30, 128 / p.theme.word.length)}vw)` }}>
+      <div data-ex-word aria-hidden="true" className="display pointer-events-none absolute inset-x-0 top-[13%] text-center leading-none" style={{ color: `color-mix(in srgb, ${c.accent} 62%, transparent)`, fontSize: `min(${Math.min(12, 46 / p.theme.word.length)}rem, ${Math.min(30, 128 / p.theme.word.length)}vw)` }}>
         {p.theme.word}
       </div>
       <div className="relative z-10 flex items-start justify-between p-6 md:p-7">

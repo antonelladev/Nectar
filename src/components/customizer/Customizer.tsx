@@ -71,9 +71,11 @@ export function Customizer({ product }: { product: Product }) {
               {product.theme.word}
             </div>
 
+            {/* Spotlight on the cup: lifts the preview from the page and gives it depth. */}
+            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[30%] h-[62%] w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-3xl" style={{ background: `radial-gradient(closest-side, ${c.accent}55, transparent)` }} />
             {product.image ? (
               <motion.div
-                className="absolute bottom-[6%] left-1/2 aspect-[895/1120] h-[82%] origin-bottom"
+                className="absolute bottom-[5%] left-1/2 aspect-[895/1120] h-[88%] origin-bottom"
                 style={{ x: "-50%" }}
                 animate={{ scale: scale * 0.92 }}
                 transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 16 }}
