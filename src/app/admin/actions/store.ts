@@ -92,7 +92,7 @@ export async function savePromotion(_prev: ActionResult, fd: FormData): Promise<
   const parsed = PromoForm.safeParse({
     id: opt(fd.get("id")), title: fd.get("title"), body: opt(fd.get("body")), cta_label: opt(fd.get("cta_label")), cta_href: opt(fd.get("cta_href")),
     starts_at: opt(fd.get("starts_at")), ends_at: opt(fd.get("ends_at")), image_path: opt(fd.get("image_path")),
-    active: fd.get("active") === "on", sort_order: fd.get("sort_order") || 0,
+    active: fd.get("active") === "on", sort_order: fd.get("sort_order") || 0, kind: fd.get("kind") || "in_person", qr_expires_on: opt(fd.get("qr_expires_on")) ?? null,
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const { id, ...p } = parsed.data;
@@ -157,6 +157,8 @@ export async function saveSettings(_prev: ActionResult, fd: FormData): Promise<A
 const PaymentForm = z.object({
   id: z.uuid().optional(), name: z.string().trim().min(2).max(40), slug: z.string().regex(/^[a-z0-9-]+$/).max(40),
   instructions: z.string().max(300).optional(), active: z.boolean(), sort_order: z.coerce.number().int().min(0).max(999),
+  kind: z.enum(["in_person", "bank_qr"]),
+  qr_expires_on: z.iso.date().nullable(),
 });
 
 export async function savePaymentMethod(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -167,7 +169,15 @@ export async function savePaymentMethod(_prev: ActionResult, fd: FormData): Prom
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const { id, ...row } = parsed.data;
-  const values = { ...row, instructions: row.instructions ?? null };
+  const values: Record<string, unknown> = { ...row, instructions: row.instructions ?? null };
+  try {
+    const qr = await uploadMedia(db, fd.get("qr_file") as File | null, "payments", `qr-${row.slug}`);
+    if (qr) values.qr_image_url = qr;
+  } catch (e) { return { ok: false, message: (e as Error).message }; }
+  if (row.kind === "bank_qr" && !values.qr_image_url) {
+    const { data: existing } = id ? await db.from("payment_methods").select("qr_image_url").eq("id", id).single() : { data: null };
+    if (!existing?.qr_image_url) return { ok: false, message: "Upload your bank QR image for a QR payment method." };
+  }
   const { error } = id ? await db.from("payment_methods").update(values).eq("id", id) : await db.from("payment_methods").insert(values);
   if (error) return { ok: false, message: error.code === "23505" ? "That slug is already in use." : error.message };
   updateTag(SETTINGS_TAG);

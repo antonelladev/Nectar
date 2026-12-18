@@ -97,7 +97,7 @@ export async function getPaymentMethods(): Promise<PaymentMethod[]> {
   "use cache";
   cacheTag(SETTINGS_TAG);
   cacheLife("hours");
-  const { data, error } = await publicClient().from("payment_methods").select("id,slug,name,instructions").eq("active", true).order("sort_order");
+  const { data, error } = await publicClient().from("payment_methods").select("id,slug,name,instructions,kind,qr_expires_on").eq("active", true).order("sort_order");
   if (error) throw error;
   return data;
 }

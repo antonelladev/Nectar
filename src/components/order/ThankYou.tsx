@@ -6,17 +6,20 @@ import gsap from "gsap";
 import { Drop } from "@/components/brand/Logo";
 import { formatMoney } from "@/lib/pricing";
 import type { UniverseTheme } from "@/lib/catalog/types";
+import { QrPayment } from "./QrPayment";
 
 export type PublicOrder = {
   number: string; status: string; customer_name: string; fulfillment: "pickup" | "delivery"; scheduled_for: string;
   delivery_address: string | null; payment_method: string; subtotal: number; delivery_fee: number; total: number; currency: string;
   notes: string | null;
+  payment_kind?: "in_person" | "bank_qr"; payment_status?: "not_required" | "awaiting" | "reported" | "paid";
+  payment_qr?: string | null; payment_instructions?: string | null;
   items: { name: string; image: string | null; quantity: number; unit_price: number; line_total: number; theme: Partial<UniverseTheme> | null; options: { group: string; name: string; price_delta: number }[] }[];
 };
 
 const CONFETTI = ["/assets/particles/strawberry.webp", "/assets/particles/tea-leaf.webp", "/assets/particles/blueberry.webp", "/assets/particles/mango-slice.webp", "/assets/particles/coffee-bean.webp", "/assets/particles/lavender.webp", "/assets/particles/white-chocolate.webp", "/assets/particles/passion-fruit.webp"];
 
-export function ThankYou({ order, timezone, locale }: { order: PublicOrder; timezone: string; locale: string }) {
+export function ThankYou({ order, token, timezone, locale }: { order: PublicOrder; token: string; timezone: string; locale: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const money = (n: number) => formatMoney(Number(n), order.currency, locale);
   const when = new Intl.DateTimeFormat(locale, { timeZone: timezone, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(new Date(order.scheduled_for));
@@ -89,11 +92,16 @@ export function ThankYou({ order, timezone, locale }: { order: PublicOrder; time
             <p className="display mt-2 text-3xl leading-tight first-letter:uppercase">{when}</p>
             {order.delivery_address && <p className="mt-2 text-sm text-ink/70">{order.delivery_address}</p>}
           </div>
-          <div className="rounded-[2rem] bg-cream/[0.07] p-6 ring-1 ring-cream/15 md:p-8">
-            <p className="eyebrow text-ink/60">Payment</p>
-            <p className="mt-2 font-bold">{order.payment_method}</p>
-            <p className="mt-1 text-sm text-ink/60">Nothing has been charged online.</p>
-          </div>
+          {order.payment_kind === "bank_qr" && order.status !== "cancelled" ? (
+            <QrPayment number={order.number} token={token} status={order.payment_status ?? "awaiting"} qr={order.payment_qr ?? null}
+              total={money(order.total)} methodName={order.payment_method} instructions={order.payment_instructions ?? null} />
+          ) : (
+            <div className="rounded-[2rem] bg-cream/[0.07] p-6 ring-1 ring-cream/15 md:p-8">
+              <p className="eyebrow text-ink/60">Payment</p>
+              <p className="mt-2 font-bold">{order.payment_method}</p>
+              <p className="mt-1 text-sm text-ink/60">Nothing has been charged online.</p>
+            </div>
+          )}
           <Link href="/" className="btn bg-cream text-forest hover:-translate-y-0.5">Back to NECTAR</Link>
         </section>
       </div>

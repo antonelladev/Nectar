@@ -81,5 +81,6 @@ export type StoreSettings = {
   orderingOpen: boolean;
 };
 
-export type PaymentMethod = { id: string; slug: string; name: string; instructions: string | null };
+export type PaymentKind = "in_person" | "bank_qr";
+export type PaymentMethod = { id: string; slug: string; name: string; instructions: string | null; kind: PaymentKind; qr_expires_on: string | null };
 export type Promotion = { id: string; title: string; body: string | null; ctaLabel: string | null; ctaHref: string | null; image: string | null };

@@ -21,6 +21,10 @@ export function humanizeDbError(code: string): string {
     SLOT_UNAVAILABLE: "That time was just taken. Please choose another one.",
     INVALID_QUANTITY: "Please check the quantities in your bag.",
     DELIVERY_MINIMUM: "Your order is below the delivery minimum.",
+    QR_EXPIRED: "QR payments are paused for a moment. Please choose another payment method.",
+    ORDER_NOT_FOUND: "We could not find this order.",
+    PAYMENT_NOT_RECEIVED: "Mark the QR payment as received before moving this order forward.",
+    PAYMENT_NOT_APPLICABLE: "This order is not paid by QR.",
   };
   return map[k] ?? "Unavailable";
 }

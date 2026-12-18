@@ -67,3 +67,17 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   }
   return { ok: true, number: data.number, token: data.token };
 }
+
+/** The customer taps "I've paid" on the confirmation page. Staff still check their bank before confirming. */
+export async function reportPayment(number: string, token: string): Promise<{ ok: true; status: string } | { ok: false; error: string }> {
+  const n = z.string().regex(/^NECTAR-\d{4}-\d{4,}$/).safeParse(number);
+  const t = z.uuid().safeParse(token);
+  if (!n.success || !t.success) return { ok: false, error: "We could not find this order." };
+  const { data, error } = await publicClient().rpc("report_payment", { p_number: n.data, p_token: t.data });
+  if (error) {
+    const known = /^[A-Z_]+(:.*)?$/.test(error.message ?? "");
+    if (!known) console.error("report_payment failed", error);
+    return { ok: false, error: known ? humanizeDbError(error.message) : "Something went wrong. Please try again." };
+  }
+  return { ok: true, status: String(data) };
+}

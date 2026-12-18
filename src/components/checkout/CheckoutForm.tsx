@@ -212,7 +212,11 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName 
               </button>
             ))}
           </div>
-          <p className="mt-3 text-xs text-ink/50">No online payment is taken. You pay when you collect your order.</p>
+          <p className="mt-3 text-xs text-ink/50">
+            {paymentMethods.find((m) => m.slug === payment)?.kind === "bank_qr"
+              ? "Right after you place the order you will see our QR with the exact amount. We start preparing your drinks once the payment arrives."
+              : "No online payment is taken. You pay when you collect your order."}
+          </p>
         </Step>
 
         <Step n={5} title="Anything else?">

@@ -60,7 +60,12 @@ async function SignedInCheckout() {
         locale: settings.locale,
         orderingOpen: settings.orderingOpen,
       }}
-      paymentMethods={paymentMethods}
+      paymentMethods={paymentMethods.filter((m) => {
+        // An expired bank QR is not offered (the database refuses it too).
+        if (m.kind !== "bank_qr" || !m.qr_expires_on) return true;
+        const today = new Intl.DateTimeFormat("en-CA", { timeZone: settings.timezone }).format(new Date());
+        return m.qr_expires_on >= today;
+      })}
       daysAhead={schedule.daysAhead}
     />
   );
