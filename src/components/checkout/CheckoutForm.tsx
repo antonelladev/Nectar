@@ -25,7 +25,7 @@ function dayList(tz: string, locale: string, n: number) {
   });
 }
 
-export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
+export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName = "" }: Props & { defaultName?: string }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const { lines, applyQuote, clear } = useCart();
@@ -39,7 +39,7 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
   const [slots, setSlots] = useState<{ slot: string; remaining: number }[] | null>(null);
   const [slot, setSlot] = useState("");
   const [payment, setPayment] = useState(paymentMethods[0]?.slug ?? "");
-  const [form, setForm] = useState({ name: "", phone: "", address: "", notes: "" });
+  const [form, setForm] = useState({ name: defaultName, phone: "", address: "", notes: "" });
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [submitting, startSubmit] = useTransition();
   const [loadingSlots, startSlots] = useTransition();
@@ -233,7 +233,7 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
             {fulfillment === "delivery" && <div className="flex justify-between"><dt className="text-ink/60">Delivery</dt><dd className="tabular-nums">{money(fee)}</dd></div>}
             <div className="flex items-baseline justify-between pt-2"><dt className="eyebrow">Total</dt><dd className="display text-4xl tabular-nums sm:text-5xl">{money(total)}</dd></div>
           </dl>
-          {error && !error.field && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800">{error.message}</p>}
+          {error && (!error.field || error.field === "auth") && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800">{error.message}</p>}
           {error?.field && <p role="alert" className="sr-only">{error.message}</p>}
           <button type="submit" disabled={submitting || valid.length === 0 || !slot || belowMin || !settings.orderingOpen} className="btn btn-dark mt-6 h-13 w-full sm:h-14">
             {submitting ? "Placing your order…" : `Confirm order · ${money(total)}`}

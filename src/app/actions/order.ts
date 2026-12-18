@@ -41,8 +41,12 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { ok: false, error: issue.message, field: String(issue.path[0] ?? "") };
   }
   const o = parsed.data;
+  const db = await serverClient();
+  // Orders require an account. The database enforces this too (place_order is not granted to anon).
+  const { data: auth } = await db.auth.getUser();
+  if (!auth.user) return { ok: false, error: "Please sign in to place your order.", field: "auth" };
   // Session-aware client: a signed-in customer order is linked to their account (see the customer accounts migration).
-  const { data, error } = await (await serverClient()).rpc("place_order", {
+  const { data, error } = await db.rpc("place_order", {
     payload: {
       customer: { name: o.name, phone: o.phone },
       fulfillment: o.fulfillment,

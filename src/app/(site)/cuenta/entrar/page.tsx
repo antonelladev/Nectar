@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthForm } from "./AuthForm";
 import { NavTone } from "@/components/site/NavTone";
+import { safeNext } from "@/lib/safeNext";
 
 export const metadata: Metadata = { title: "Sign in", description: "Sign in or create a NECTAR account to see your orders.", robots: { index: false, follow: false } };
 
@@ -23,11 +24,18 @@ export default function AccountEntryPage({ searchParams }: PageProps<"/cuenta/en
 async function Mode({ searchParams }: { searchParams: PageProps<"/cuenta/entrar">["searchParams"] }) {
   const sp = await searchParams;
   const mode = sp.modo === "registro" ? "signup" : "signin";
+  const next = typeof sp.next === "string" ? safeNext(sp.next) : undefined;
+  const forCheckout = next === "/checkout";
   // key: switching modes by client navigation must remount the form, or useActionState keeps the previous action.
   return (
     <>
       <Intro mode={mode} />
-      <AuthForm key={mode} mode={mode} />
+      {forCheckout && (
+        <p className="mt-6 rounded-2xl bg-sage/70 p-4 text-sm font-semibold text-forest-600">
+          Sign in or create a free account to place your order. Your bag is saved.
+        </p>
+      )}
+      <AuthForm key={mode} mode={mode} next={next} />
     </>
   );
 }
