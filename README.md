@@ -22,6 +22,8 @@
 
 <br/>
 
+<img width="1822" height="1098" alt="Captura de pantalla 2026-12-18 a las 2 23 10 a  m" src="https://github.com/user-attachments/assets/90fd7ccf-3b4c-4412-a611-4e839cdb002e" />
+
 <img src="docs/screenshots/hero.webp" alt="Hero de NECTAR con el universo Matcha Ritual" width="100%" />
 
 </div>
