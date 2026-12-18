@@ -23,10 +23,10 @@ because drink pages are pre-rendered from it (`/drinks/[slug]`).
 
 ## First owner account
 
-The admin password is never handled by Claude or committed:
+The admin password is never shared or committed:
 
 1. Supabase dashboard → Authentication → Users → **Add user** (email + password, auto-confirm).
-2. Promote that user (SQL editor, or ask Claude to run it):
+2. Promote that user (SQL editor):
    `insert into public.staff_members (user_id, display_name, role) select id, 'Owner', 'owner' from auth.users where email = '<email>';`
 3. Sign in at `/admin/login`.
 
