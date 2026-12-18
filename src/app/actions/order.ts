@@ -3,6 +3,7 @@ import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
 import { serverClient } from "@/lib/supabase/server";
 import { humanizeDbError } from "@/lib/errors";
+import { notifyNewOrder, notifyPaymentReported } from "@/lib/email/notify";
 import { BO_MOBILE_HINT, normalizeBoMobile } from "@/lib/phone";
 
 const DateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -65,6 +66,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     if (!known) console.error("place_order failed", error);
     return { ok: false, error: known ? humanizeDbError(code) : "We couldn't place your order. Please try again in a moment." };
   }
+  await notifyNewOrder(data.number, data.token, o.phone);
   return { ok: true, number: data.number, token: data.token };
 }
 
@@ -79,5 +81,6 @@ export async function reportPayment(number: string, token: string): Promise<{ ok
     if (!known) console.error("report_payment failed", error);
     return { ok: false, error: known ? humanizeDbError(error.message) : "Something went wrong. Please try again." };
   }
+  if (data === "reported") await notifyPaymentReported(n.data, t.data);
   return { ok: true, status: String(data) };
 }

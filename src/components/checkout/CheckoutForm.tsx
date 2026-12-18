@@ -99,7 +99,9 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!phoneOk) { setPhoneTouched(true); setError({ message: BO_MOBILE_HINT, field: "phone" }); return; }
+    if (form.name.trim().length < 2) { setError({ message: "Please enter your name.", field: "name" }); return; }
+    if (!phoneOk) { setPhoneTouched(true); setError({ message: form.phone.trim() ? BO_MOBILE_HINT : "Please enter your mobile number.", field: "phone" }); return; }
+    if (fulfillment === "delivery" && form.address.trim().length < 6) { setError({ message: "Please enter a delivery address.", field: "address" }); return; }
     startSubmit(async () => {
       const res = await placeOrder({
         name: form.name,
@@ -132,12 +134,13 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName 
         <Step n={1} title="Your details">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Name" error={fieldErr("name")}>
-              <input className={inputCls} autoComplete="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={!!fieldErr("name")} placeholder="Your name" />
+              <input id="checkout-name" className={inputCls} autoComplete="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={!!fieldErr("name")} placeholder="Your name" />
             </Field>
             <Field label="Mobile (WhatsApp)" error={phoneError ?? fieldErr("phone")}>
               <div className="relative">
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base font-semibold text-ink/55 sm:left-5" aria-hidden="true">+591</span>
                 <input
+                  id="checkout-phone"
                   className={`${inputCls} pl-16 sm:pl-[4.25rem]`}
                   type="tel" autoComplete="tel-national" inputMode="numeric" required maxLength={16}
                   value={form.phone}
@@ -165,7 +168,7 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName 
           {fulfillment === "delivery" && (
             <div className="mt-4">
               <Field label="Delivery address" error={fieldErr("address")}>
-                <input className={inputCls} autoComplete="street-address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Street, number, reference" />
+                <input id="checkout-address" className={inputCls} autoComplete="street-address" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Street, number, reference" />
               </Field>
               {belowMin && <p className="mt-2 text-sm text-red-700">Delivery minimum is {money(settings.deliveryMinOrder)}.</p>}
             </div>
@@ -255,16 +258,29 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName 
             <div className="flex items-baseline justify-between pt-2"><dt className="eyebrow">Total</dt><dd className="display text-4xl tabular-nums sm:text-5xl">{money(total)}</dd></div>
           </dl>
           {error && (!error.field || error.field === "auth") && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800">{error.message}</p>}
-          {error?.field && <p role="alert" className="sr-only">{error.message}</p>}
           <button type="submit" disabled={submitting || valid.length === 0 || !slot || belowMin || !settings.orderingOpen} className="btn btn-dark mt-6 h-13 w-full sm:h-14">
             {submitting ? "Placing your order…" : `Confirm order · ${money(total)}`}
           </button>
+          {error?.field && error.field !== "auth" && (
+            <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800">
+              {error.message}{" "}
+              {FIELD_IDS[error.field] && (
+                <button type="button" className="underline" onClick={() => {
+                  const el = document.getElementById(FIELD_IDS[error.field!]);
+                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  el?.focus({ preventScroll: true });
+                }}>Go to field</button>
+              )}
+            </p>
+          )}
           {!slot && <p className="mt-2 text-center text-xs text-ink/50">Choose a time to continue.</p>}
         </div>
       </aside>
     </form>
   );
 }
+
+const FIELD_IDS: Record<string, string> = { name: "checkout-name", phone: "checkout-phone", address: "checkout-address" };
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (

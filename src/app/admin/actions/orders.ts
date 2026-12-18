@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/admin/auth";
 import type { ActionResult } from "@/components/admin/ActionForm";
+import { notifyPaymentReceived } from "@/lib/email/notify";
 
 const STATUSES = ["pending", "confirmed", "preparing", "ready", "delivered", "cancelled"] as const;
 
@@ -32,6 +33,7 @@ export async function setPaymentStatus(_prev: ActionResult, fd: FormData): Promi
   if (parsed.data.payment === "awaiting" && current.status !== "pending") return { ok: false, message: "Move the order back to pending first." };
   const { error } = await db.from("orders").update({ payment_status: parsed.data.payment }).eq("id", parsed.data.id);
   if (error) return { ok: false, message: "Could not update the payment." };
+  if (parsed.data.payment === "paid") await notifyPaymentReceived(db, parsed.data.id);
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${parsed.data.id}`);
   return { ok: true, message: parsed.data.payment === "paid" ? "Payment marked as received." : "Payment marked as not received." };
