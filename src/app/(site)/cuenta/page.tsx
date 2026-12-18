@@ -7,7 +7,7 @@ import { formatMoney } from "@/lib/pricing";
 import { getSettings } from "@/lib/catalog/queries";
 import { NavTone } from "@/components/site/NavTone";
 
-export const metadata: Metadata = { title: "My orders · NECTAR", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "My orders", robots: { index: false, follow: false } };
 
 export default function AccountPage() {
   return (

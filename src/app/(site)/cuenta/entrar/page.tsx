@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthForm } from "./AuthForm";
 import { NavTone } from "@/components/site/NavTone";
 
-export const metadata: Metadata = { title: "Sign in · NECTAR", description: "Sign in or create a NECTAR account to see your orders.", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Sign in", description: "Sign in or create a NECTAR account to see your orders.", robots: { index: false, follow: false } };
 
 export default function AccountEntryPage({ searchParams }: PageProps<"/cuenta/entrar">) {
   return (
