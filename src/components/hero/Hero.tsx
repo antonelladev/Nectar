@@ -11,6 +11,8 @@ import { useCart } from "@/lib/cart/store";
 import { useMoney } from "@/components/site/StoreProvider";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { placeParticles, type PlacedParticle } from "@/components/universe/particles";
+import { T, Tx } from "@/components/i18n/T";
+import { useT } from "@/lib/i18n/client";
 
 type HeroContent = { eyebrow?: string; cta_primary?: string; cta_secondary?: string; hint?: string };
 
@@ -30,6 +32,7 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
   const reduced = useReducedMotion();
   const money = useMoney();
   const addToCart = useCart((s) => s.add);
+  const { t, tx } = useT();
 
   const rootRef = useRef<HTMLElement>(null);
   const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -260,7 +263,7 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
     <section
       ref={rootRef}
       aria-roledescription="carousel"
-      aria-label="NECTAR flavour universes"
+      aria-label={t("hero.label")}
       className="relative h-[100svh] min-h-[620px] w-full touch-pan-y select-none overflow-clip text-[var(--u-text)]"
       style={themeStyle(active.theme)}
       onPointerDown={onPointerDown}
@@ -292,25 +295,25 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
         <div data-info className="flex items-center gap-3 text-[var(--u-text)]/80">
           <span className="display text-2xl tabular-nums md:text-3xl">{pad(infoIndex + 1)}</span>
           <span className="h-px w-10 bg-current/50" />
-          <span className="eyebrow">{info.subtitle ?? content.eyebrow}</span>
+          <span className="eyebrow"><Tx>{info.subtitle ?? content.eyebrow}</Tx></span>
         </div>
         <h1 data-info className="display mt-2 text-[clamp(3.4rem,13vw,4.5rem)] md:mt-4 md:text-[clamp(4rem,6.4vw,7.5rem)]">
           {info.name}
         </h1>
         {info.headline && (
           <p data-info className="serif-accent mt-1 text-[clamp(1.4rem,5vw,1.7rem)] leading-tight md:mt-3 md:text-[clamp(1.6rem,2.3vw,2.4rem)]">
-            {info.headline.charAt(0) + info.headline.slice(1).toLowerCase()}
+            <Tx map={(h) => h.charAt(0) + h.slice(1).toLowerCase()}>{info.headline}</Tx>
           </p>
         )}
-        <p data-info className="mt-4 hidden max-w-md text-[0.97rem] leading-relaxed text-[var(--u-text)]/80 md:block">{info.description}</p>
-        <ul data-info className="mt-5 hidden flex-wrap gap-2 md:flex" aria-label="Ingredients">
+        <p data-info className="mt-4 hidden max-w-md text-[0.97rem] leading-relaxed text-[var(--u-text)]/80 md:block"><Tx>{info.description}</Tx></p>
+        <ul data-info className="mt-5 hidden flex-wrap gap-2 md:flex" aria-label={t("product.ingredients")}>
           {info.ingredients.slice(0, 4).map((ing) => (
-            <li key={ing} className="glass rounded-full px-3.5 py-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.14em]">{ing}</li>
+            <li key={ing} className="glass rounded-full px-3.5 py-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.14em]"><Tx>{ing}</Tx></li>
           ))}
         </ul>
         <div data-info className="mt-5 flex flex-wrap items-center gap-3 md:mt-8">
           <Link href={`/drinks/${info.slug}`} className="btn btn-solid max-md:h-12 max-md:px-5">
-            {content.cta_primary ?? "Customize"}
+            <Tx>{content.cta_primary ?? "Customize"}</Tx>
             <Arrow />
           </Link>
           <span className="display ml-auto text-4xl tabular-nums md:hidden">{money(price)}</span>
@@ -320,11 +323,11 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
       {/* RIGHT: size + add to bag */}
       <div className="absolute right-10 top-1/2 z-10 hidden w-[15.5rem] -translate-y-1/2 md:block xl:right-16">
         <div className="glass rounded-[1.75rem] p-5" style={{ background: "color-mix(in oklab, var(--u-surface) 58%, transparent)" }}>
-          <p className="eyebrow text-[var(--u-text)]/70">Price</p>
+          <p className="eyebrow text-[var(--u-text)]/70"><T k="product.price" /></p>
           <p className="display mt-1 text-6xl tabular-nums" aria-live="polite">{money(price)}</p>
           {sizeGroup && (
             <fieldset className="mt-5">
-              <legend className="eyebrow mb-2.5 text-[var(--u-text)]/70">Size</legend>
+              <legend className="eyebrow mb-2.5 text-[var(--u-text)]/70"><T k="product.size" /></legend>
               <div className="grid grid-cols-3 gap-2">
                 {sizeGroup.options.map((o) => {
                   const on = o.id === chosenSize;
@@ -337,7 +340,7 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
                       disabled={!o.available}
                       className={`flex flex-col items-center rounded-2xl py-2.5 transition-all duration-300 ${on ? "bg-[var(--u-text)] text-[var(--u-primary)] shadow-lg" : "ring-1 ring-[var(--u-text)]/25 hover:ring-[var(--u-text)]/60"}`}
                     >
-                      <span className="display text-2xl">{o.name.charAt(0)}</span>
+                      <span className="display text-2xl">{tx(o.name).charAt(0)}</span>
                       <span className="text-[0.62rem] font-semibold opacity-75">{String(o.meta.oz ?? "")} oz</span>
                     </button>
                   );
@@ -351,10 +354,10 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
             onClick={() => addToCart(lineFromSelection(info, sel))}
             className="btn btn-solid mt-5 w-full"
           >
-            {info.available ? "Add to bag" : "Sold out"}
+            <T k={info.available ? "product.add" : "product.soldOut"} />
           </button>
           <Link href={`/drinks/${info.slug}`} className="mt-3 block text-center text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-[var(--u-text)]/75 underline-offset-4 hover:underline">
-            Customize milk, cream & toppings
+            <T k="hero.customizeMore" />
           </Link>
         </div>
       </div>
@@ -364,18 +367,18 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
         <div className="flex items-center justify-between gap-4">
           <p className="eyebrow hidden items-center gap-3 text-[var(--u-text)]/70 lg:flex">
             <span className="inline-block h-5 w-8 animate-[nudge_2.4s_ease-in-out_infinite]"><DragIcon /></span>
-            {content.hint ?? "Drag or swipe to explore"}
+            <Tx>{content.hint ?? "Drag or swipe to explore"}</Tx>
           </p>
           <div className="flex min-w-0 flex-1 items-center justify-center gap-2 md:gap-4 lg:flex-none">
             <NavArrow dir={-1} onClick={() => go(current.current - 1, -1)} />
-            <div className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto px-1 py-2 md:gap-3" role="tablist" aria-label="Choose a drink">
+            <div className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto px-1 py-2 md:gap-3" role="tablist" aria-label={t("hero.choose")}>
               {universes.map((u, i) => (
                 <button
                   key={u.id}
                   type="button"
                   role="tab"
                   aria-selected={i === index}
-                  aria-label={`${u.name}${i === index ? " (current)" : ""}`}
+                  aria-label={`${u.name}${i === index ? ` (${t("hero.current")})` : ""}`}
                   onClick={() => go(i)}
                   className={`relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full transition-all duration-500 ease-[var(--ease-expo)] md:h-[3.6rem] md:w-[3.6rem] max-sm:h-11 max-sm:w-11 ${i === index ? "scale-110 ring-2 ring-[var(--u-text)] ring-offset-2 ring-offset-transparent" : "opacity-70 ring-1 ring-[var(--u-text)]/30 hover:opacity-100"}`}
                   style={{ background: `radial-gradient(circle at 50% 35%, ${u.theme.colors.secondary}, ${u.theme.colors.primary})` }}
@@ -395,7 +398,7 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
           </div>
         </div>
       </div>
-      <p className="sr-only" aria-live="polite">{`Showing ${active.name}, ${index + 1} of ${total}`}</p>
+      <p className="sr-only" aria-live="polite">{t("hero.showing", { name: active.name, n: index + 1, total })}</p>
     </section>
   );
 }
@@ -404,6 +407,7 @@ type StageProps = { product: Product; particles: PlacedParticle[]; priority: boo
 
 function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: StageProps) {
   const { theme } = product;
+  const { tx } = useT();
   const letters = theme.word.split("");
   const wordSize = Math.min(94 / (letters.length * 0.6), 33);
   const layer = (l: PlacedParticle["layer"]) => particles.filter((p) => p.layer === l);
@@ -445,7 +449,7 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
               <div data-cup-tilt className="h-full">
                 <Image
                   src={product.image}
-                  alt={`${product.name} — ${product.subtitle ?? ""}`}
+                  alt={`${product.name} — ${tx(product.subtitle)}`}
                   width={895}
                   height={1120}
                   priority={priority}
@@ -496,11 +500,12 @@ function ParticleLayer({ items, depth }: { items: PlacedParticle[]; depth: numbe
 }
 
 function NavArrow({ dir, onClick }: { dir: 1 | -1; onClick: () => void }) {
+  const { t } = useT();
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={dir > 0 ? "Next drink" : "Previous drink"}
+      aria-label={t(dir > 0 ? "hero.next" : "hero.prev")}
       className="glass grid h-12 w-12 shrink-0 place-items-center rounded-full transition-transform duration-300 hover:scale-105 active:scale-95 max-sm:hidden md:h-14 md:w-14"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ transform: dir < 0 ? "scaleX(-1)" : undefined }} aria-hidden="true">

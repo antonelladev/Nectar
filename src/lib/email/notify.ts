@@ -5,11 +5,12 @@ import { getSettings } from "@/lib/catalog/queries";
 import { formatMoney } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/env";
 import { sendEmail } from "./send";
+import { dateLocale, type Lang } from "@/lib/i18n/config";
 import { newOrderEmail, orderReceivedEmail, paymentReceivedEmail, paymentReportedEmail, type OrderForEmail } from "./templates";
 
-async function fmt() {
+async function fmt(lang?: Lang) {
   const s = await getSettings();
-  const when = new Intl.DateTimeFormat(s.locale, { timeZone: s.timezone, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+  const when = new Intl.DateTimeFormat(lang ? dateLocale(lang) : s.locale, { timeZone: s.timezone, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
   return {
     adminTo: s.contact?.orders_email?.trim() || s.contact?.email?.trim() || null,
     f: { money: (n: number) => formatMoney(Number(n), s.currency, s.locale), when: (iso: string) => when.format(new Date(iso)) },
@@ -33,12 +34,12 @@ export async function notifyNewOrder(number: string, token: string, phone: strin
 }
 
 /** Customer: we got your order (with the QR reminder when they pay by QR). */
-export async function notifyOrderReceived(number: string, token: string, to: string | null | undefined) {
+export async function notifyOrderReceived(number: string, token: string, to: string | null | undefined, lang: Lang = "es") {
   try {
     if (!to) return;
-    const [{ adminTo, f }, order] = await Promise.all([fmt(), publicOrder(number, token)]);
+    const [{ adminTo, f }, order] = await Promise.all([fmt(lang), publicOrder(number, token)]);
     if (!order) return;
-    await sendEmail({ to, replyTo: adminTo ?? undefined, ...orderReceivedEmail(order, `${SITE_URL}/order/${number}?t=${token}`, f) });
+    await sendEmail({ to, replyTo: adminTo ?? undefined, ...orderReceivedEmail(order, `${SITE_URL}/order/${number}?t=${token}`, f, lang) });
   } catch (e) { console.error("notifyOrderReceived", e); }
 }
 
@@ -54,10 +55,12 @@ export async function notifyPaymentReported(number: string, token: string) {
 /** Customer: staff marked the QR payment as received. `db` is the staff session client. */
 export async function notifyPaymentReceived(db: SupabaseClient, orderId: string) {
   try {
-    const { data: o } = await db.from("orders").select("number, public_token, customer_email").eq("id", orderId).single();
+    // select("*"): customer_lang only exists once its migration is applied; default to Spanish until then.
+    const { data: o } = await db.from("orders").select("*").eq("id", orderId).single();
     if (!o?.customer_email) return;
-    const [{ adminTo, f }, order] = await Promise.all([fmt(), publicOrder(o.number, o.public_token)]);
+    const lang: Lang = o.customer_lang === "en" ? "en" : "es";
+    const [{ adminTo, f }, order] = await Promise.all([fmt(lang), publicOrder(o.number, o.public_token)]);
     if (!order) return;
-    await sendEmail({ to: o.customer_email, replyTo: adminTo ?? undefined, ...paymentReceivedEmail(order, `${SITE_URL}/order/${o.number}?t=${o.public_token}`, f) });
+    await sendEmail({ to: o.customer_email, replyTo: adminTo ?? undefined, ...paymentReceivedEmail(order, `${SITE_URL}/order/${o.number}?t=${o.public_token}`, f, lang) });
   } catch (e) { console.error("notifyPaymentReceived", e); }
 }

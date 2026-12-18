@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
+import { T } from "@/components/i18n/T";
 import {
   getPaymentMethods,
   getScheduleConfig,
@@ -18,9 +19,9 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-cream pb-20 pt-24 md:pb-24 md:pt-36">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
-        <p className="eyebrow text-forest-600">Checkout</p>
+        <p className="eyebrow text-forest-600"><T k="nav.checkout" /></p>
         <h1 className="display mt-2 text-[clamp(2.6rem,11vw,8rem)] leading-[0.9] md:mt-3">
-          Almost yours.
+          <T k="co.almost" />
         </h1>
         <div className="mt-7 md:mt-14">
           <Suspense

@@ -1,5 +1,7 @@
 import "server-only";
 import { esc, type Email } from "./send";
+import { CONTENT_ES } from "@/lib/i18n/content-es";
+import type { Lang } from "@/lib/i18n/config";
 
 type Item = { name: string; quantity: number; line_total: number; options?: { name: string }[] };
 export type OrderForEmail = {
@@ -15,8 +17,8 @@ const shell = (title: string, body: string) => `<!doctype html><html><body style
 <h1 style="margin:0 0 18px;font-size:26px;line-height:1.15">${title}</h1>${body}
 </div></body></html>`;
 
-const itemsTable = (o: OrderForEmail, f: Fmt) => `<table style="width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px">
-${o.items.map((i) => `<tr><td style="padding:10px 12px;border-bottom:1px solid #eee"><b>${i.quantity} × ${esc(i.name)}</b>${i.options?.length ? `<br><span style="color:#777;font-size:12px">${esc(i.options.map((x) => x.name).join(" · "))}</span>` : ""}</td><td style="padding:10px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${esc(f.money(i.line_total))}</td></tr>`).join("")}
+const itemsTable = (o: OrderForEmail, f: Fmt, lang: Lang = "en") => `<table style="width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px">
+${o.items.map((i) => `<tr><td style="padding:10px 12px;border-bottom:1px solid #eee"><b>${i.quantity} × ${esc(i.name)}</b>${i.options?.length ? `<br><span style="color:#777;font-size:12px">${esc(i.options.map((x) => (lang === "es" ? CONTENT_ES[x.name] ?? x.name : x.name)).join(" · "))}</span>` : ""}</td><td style="padding:10px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${esc(f.money(i.line_total))}</td></tr>`).join("")}
 <tr><td style="padding:10px 12px"><b>Total</b></td><td style="padding:10px 12px;text-align:right"><b>${esc(f.money(o.total))}</b></td></tr></table>`;
 
 const button = (href: string, label: string) =>
@@ -39,9 +41,17 @@ export function newOrderEmail(o: OrderForEmail, adminUrl: string, f: Fmt): Omit<
   };
 }
 
-/** To the customer: the QR payment arrived and the order goes ahead. */
-export function paymentReceivedEmail(o: OrderForEmail, orderUrl: string, f: Fmt): Omit<Email, "to"> {
+/** To the customer: the QR payment arrived and the order goes ahead. Written in the language they used on the site. */
+export function paymentReceivedEmail(o: OrderForEmail, orderUrl: string, f: Fmt, lang: Lang = "en"): Omit<Email, "to"> {
   const first = o.customer_name.split(" ")[0];
+  if (lang === "es") {
+    const when = `${o.fulfillment === "pickup" ? "Recojo" : "Delivery"}: ${f.when(o.scheduled_for)}`;
+    return {
+      subject: `Pago recibido · pedido ${o.number}`,
+      text: `Hola ${first}:\n\nRecibimos tu pago de ${f.money(o.total)} por el pedido ${o.number}. Ya estamos preparando tus bebidas.\n${when}\n\nMira tu pedido: ${orderUrl}\n\nNECTAR`,
+      html: shell("Tu pago llegó", `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">Hola ${esc(first)}, recibimos tu pago de <b>${esc(f.money(o.total))}</b> por el pedido <b>${esc(o.number)}</b>. Ya estamos preparando tus bebidas.<br>${esc(when)}</p>${itemsTable(o, f, "es")}${button(orderUrl, "Ver mi pedido")}`),
+    };
+  }
   const when = `${o.fulfillment === "pickup" ? "Pickup" : "Delivery"}: ${f.when(o.scheduled_for)}`;
   return {
     subject: `Payment received · order ${o.number}`,
@@ -60,9 +70,21 @@ export function paymentReportedEmail(o: OrderForEmail, adminUrl: string, f: Fmt)
 }
 
 /** To the customer: we got the order. QR orders are reminded that we prepare once the payment arrives. */
-export function orderReceivedEmail(o: OrderForEmail, orderUrl: string, f: Fmt): Omit<Email, "to"> {
+export function orderReceivedEmail(o: OrderForEmail, orderUrl: string, f: Fmt, lang: Lang = "en"): Omit<Email, "to"> {
   const first = o.customer_name.split(" ")[0];
   const qr = o.payment_kind === "bank_qr";
+  if (lang === "es") {
+    const method = CONTENT_ES[o.payment_method] ?? o.payment_method;
+    const when = `${o.fulfillment === "pickup" ? "Recojo" : "Delivery"}: ${f.when(o.scheduled_for)}`;
+    const next = qr
+      ? `Si todavía no pagaste, abre tu pedido para ver nuestro QR y pagar ${f.money(o.total)}. Empezamos a prepararlo cuando llegue el pago.`
+      : `Pago: ${method}.`;
+    return {
+      subject: `Recibimos tu pedido ${o.number}`,
+      text: `Hola ${first}:\n\nGracias por tu pedido ${o.number}.\n${when}\n${next}\n\n${o.items.map((i) => `${i.quantity} x ${i.name} — ${f.money(i.line_total)}`).join("\n")}\nTotal: ${f.money(o.total)}\n\nMira tu pedido: ${orderUrl}\n\nNECTAR`,
+      html: shell(`¡Gracias, ${esc(first)}!`, `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">Recibimos tu pedido <b>${esc(o.number)}</b>.<br>${esc(when)}<br>${esc(next)}</p>${itemsTable(o, f, "es")}${button(orderUrl, qr ? "Ver mi pedido y el QR" : "Ver mi pedido")}`),
+    };
+  }
   const when = `${o.fulfillment === "pickup" ? "Pickup" : "Delivery"}: ${f.when(o.scheduled_for)}`;
   const next = qr
     ? `If you haven't paid yet, open your order to see our QR and pay ${f.money(o.total)}. We start preparing once the payment arrives.`
