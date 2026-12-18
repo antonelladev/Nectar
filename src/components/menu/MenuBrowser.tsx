@@ -41,13 +41,14 @@ export function MenuBrowser({ products, categories }: { products: Product[]; cat
 
   const activeCategory = categories.find((c) => c.slug === cat);
   const showTools = products.length >= TOOLS_FROM;
+  // The filter bar is sticky only from md up; on phones it scrolls away instead of floating over the cards.
   // Skip empty categories and ones that just repeat "All".
   const tabs = [{ slug: "all", name: "All", count: products.length }, ...categories.map((c) => ({ slug: c.slug, name: c.name, count: counts[c.slug] ?? 0 })).filter((c) => c.count > 0 && c.count < products.length)];
 
   return (
     <div className="mx-auto max-w-[1600px] px-5 pb-24 md:px-10">
       {(tabs.length > 1 || showTools) && (
-      <div className="sticky top-16 z-20 -mx-5 border-b border-ink/10 bg-cream px-5 py-3 md:top-20 md:-mx-10 md:bg-cream/90 md:px-10 md:py-4 md:backdrop-blur-xl">
+      <div className="relative z-20 -mx-5 border-b border-ink/10 bg-cream px-5 py-3 md:sticky md:top-20 md:-mx-10 md:bg-cream/90 md:px-10 md:py-4 md:backdrop-blur-xl">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1" role="tablist" aria-label="Menu categories">
             {tabs.map((c) => (
@@ -117,12 +118,12 @@ export function MenuBrowser({ products, categories }: { products: Product[]; cat
                     )}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-col gap-1 min-[420px]:flex-row min-[420px]:items-start min-[420px]:justify-between min-[420px]:gap-2">
                       <div className="min-w-0">
                         <h3 className="display text-[1.7rem] leading-[0.95] md:text-3xl"><Link href={`/drinks/${p.slug}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">{p.name}</Link></h3>
                         <p className="text-xs text-ink/50">{p.subtitle}</p>
                       </div>
-                      <p className="display shrink-0 text-2xl tabular-nums">{money(unitPrice(p, sel))}</p>
+                      <p className="display shrink-0 text-xl tabular-nums min-[420px]:text-2xl">{money(unitPrice(p, sel))}</p>
                     </div>
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/65 md:line-clamp-3">{p.description}</p>
                     <p className={`mt-3 inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-[0.14em] ${orderable ? "text-forest-600" : "text-ink/40"}`}>
