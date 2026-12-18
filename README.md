@@ -21,8 +21,8 @@
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-DNS-F38020?logo=cloudflare&logoColor=white)
 
 <br/>
+<img width="2616" height="1310" alt="WhatsApp Image 2026-12-18 at 02 23 27 (1)" src="https://github.com/user-attachments/assets/135525a0-bca5-4d58-922c-a7f79e02d4d8" />
 
-<img width="1822" height="1098" alt="Captura de pantalla 2026-12-18 a las 2 23 10 a  m" src="https://github.com/user-attachments/assets/90fd7ccf-3b4c-4412-a611-4e839cdb002e" />
 
 <img src="docs/screenshots/hero.webp" alt="Hero de NECTAR con el universo Matcha Ritual" width="100%" />
 
