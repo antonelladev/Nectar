@@ -107,8 +107,23 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 @keyframes swipe-hint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
-.swipe-hint { animation: swipe-hint 1.4s ease-in-out infinite; }
+.swipe-hint { display: inline-block; animation: swipe-hint 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .swipe-hint { animation: none; } }
+
+/* Hero ambient motion. Keyframes use literal values only (no var()), so Chrome can run them on
+   the compositor thread: idle frames then cost no style recalculation on the main thread. */
+@keyframes hero-float-cup { to { transform: translateY(-12px); } }
+@keyframes hero-float-shadow { to { transform: scale(0.86); opacity: 0.55; } }
+@keyframes hero-float-p0 { to { transform: translate(5px, -12px) rotate(14deg); } }
+@keyframes hero-float-p1 { to { transform: translate(-6px, -9px) rotate(-18deg); } }
+@keyframes hero-float-p2 { to { transform: translate(4px, -16px) rotate(22deg); } }
+.hero-float-cup { animation: hero-float-cup 3.4s ease-in-out infinite alternate; }
+.hero-float-shadow { animation: hero-float-shadow 3.4s ease-in-out infinite alternate; }
+.hero-float-p { animation: hero-float-p0 6s ease-in-out infinite alternate; }
+.hero-float-p[data-v="1"] { animation-name: hero-float-p1; }
+.hero-float-p[data-v="2"] { animation-name: hero-float-p2; }
+.hero-stage[data-active="false"] :is(.hero-float-cup, .hero-float-shadow, .hero-float-p) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .hero-float-cup, .hero-float-shadow, .hero-float-p { animation: none; } }
 
 @keyframes particles-in { from { opacity: 0; } }
 .particles-in { animation: particles-in 0.6s ease-out both; }
@@ -124,7 +139,7 @@ body {
 @media (max-width: 767px) {
   .grain::after { display: none; }
   @keyframes swipe-hint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
-.swipe-hint { animation: swipe-hint 1.4s ease-in-out infinite; }
+.swipe-hint { display: inline-block; animation: swipe-hint 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .swipe-hint { animation: none; } }
 
 @keyframes particles-in { from { opacity: 0; } }

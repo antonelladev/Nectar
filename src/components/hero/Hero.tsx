@@ -18,6 +18,8 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 const pad = (n: number) => String(n).padStart(2, "0");
 const DEPTH = { back: 10, word: -8, cup: 14, mid: 22, front: 40 } as const;
 
+const BRAND_NAV = { fg: "#1d2118", bg: "#cfe38e" };
+
 export function Hero({ universes, content }: { universes: Product[]; content: HeroContent }) {
   const total = universes.length;
   const [index, setIndex] = useState(0);
@@ -32,7 +34,6 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
   const rootRef = useRef<HTMLElement>(null);
   const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
   const infoRef = useRef<HTMLDivElement>(null);
-  const floats = useRef<gsap.core.Animation[][]>([]);
   const busy = useRef(false);
   const current = useRef(0);
   const queued = useRef<number | null>(null);
@@ -52,7 +53,10 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
   }, []);
 
   // Navbar adopts the universe's colours.
+  // Below the hero the navbar switches to the brand lime instead of keeping the last drink's colour.
+  const pastHero = useRef(false);
   const applyNavColors = useCallback((u: Product) => {
+    if (pastHero.current) return;
     const root = document.documentElement.style;
     root.setProperty("--nav-fg", u.theme.colors.text);
     root.setProperty("--nav-bg", u.theme.colors.primary);
@@ -65,28 +69,26 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
     };
   }, [universes, applyNavColors]);
 
-  // Initial state + ambient floating per stage.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const io = new IntersectionObserver(([entry]) => {
+      pastHero.current = !entry.isIntersecting;
+      const s = document.documentElement.style;
+      if (pastHero.current) { s.setProperty("--nav-fg", BRAND_NAV.fg); s.setProperty("--nav-bg", BRAND_NAV.bg); }
+      else if (universes[current.current]) applyNavColors(universes[current.current]);
+    }, { rootMargin: "-80px 0px 0px 0px" });
+    io.observe(root);
+    return () => io.disconnect();
+  }, [universes, applyNavColors]);
+
+  // Initial state. Ambient floating is pure CSS (see .hero-float in globals.css): it runs on the
+  // compositor, so idle frames cost no JavaScript or style work on phones.
   useIsoLayoutEffect(() => {
     const ctx = gsap.context(() => {
       stageRefs.current.forEach((stage, i) => {
         if (!stage) return;
         gsap.set(stage, { autoAlpha: i === current.current ? 1 : 0, zIndex: i === current.current ? 2 : 1 });
-        const anims: gsap.core.Animation[] = [];
-        if (!reduced) {
-          const u = universes[i];
-          const cup = stage.querySelector("[data-cup-float]");
-          const shadow = stage.querySelector("[data-cup-shadow]");
-          if (cup) anims.push(gsap.to(cup, { y: -u.theme.motion.float, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, paused: true }));
-          if (shadow) anims.push(gsap.to(shadow, { scale: 0.86, opacity: 0.55, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, paused: true }));
-          stage.querySelectorAll<HTMLElement>("[data-p-float]").forEach((el) => {
-            const d = Number(el.dataset.drift), s = Number(el.dataset.spin), dur = Number(el.dataset.duration), delay = Number(el.dataset.delay);
-            anims.push(
-              gsap.to(el, { y: -d, x: d * 0.45, rotation: `+=${s}`, duration: dur, ease: "sine.inOut", yoyo: true, repeat: -1, delay, paused: true }),
-            );
-          });
-        }
-        floats.current[i] = anims;
-        if (i === current.current) anims.forEach((a) => a.play());
       });
     }, rootRef);
     return () => ctx.revert();
@@ -149,7 +151,6 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
       const awayX = (el: HTMLElement) => (Number(el.dataset.x) - 50) / 50;
       const awayY = (el: HTMLElement) => (Number(el.dataset.y) - 50) / 50;
 
-      floats.current[next]?.forEach((a) => a.play());
       gsap.set(inn, { autoAlpha: 1, zIndex: 2 });
       gsap.set(out, { zIndex: 1 });
 
@@ -159,7 +160,6 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
         defaults: { overwrite: "auto" },
         onComplete: () => {
           gsap.set(out, { autoAlpha: 0 });
-          floats.current[prev]?.forEach((a) => a.pause());
           gsap.set([...outParticles, ...q(out, "[data-cup-move]"), ...q(out, "[data-letter]")], { clearProps: "transform,opacity,visibility,filter" });
           finish();
         },
@@ -167,7 +167,9 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
 
       if (lite) tl.timeScale(1.3);
       // 1. Radial colour expansion of the incoming universe.
-      tl.fromTo(q(inn, "[data-bg]"), { clipPath: `circle(0% at ${origin})` }, { clipPath: `circle(150% at ${origin})`, duration: 1.3, ease: "power3.inOut" }, 0);
+      // Phones: a cross-fade (composited) instead of an animated clip-path (full-screen repaint per frame).
+      if (lite) tl.fromTo(q(inn, "[data-bg]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "power2.inOut" }, 0);
+      else tl.fromTo(q(inn, "[data-bg]"), { clipPath: `circle(0% at ${origin})` }, { clipPath: `circle(150% at ${origin})`, duration: 1.3, ease: "power3.inOut" }, 0);
       // 2. Outgoing beverage leaves in the direction of travel.
       tl.to(q(out, "[data-cup-move]"), { x: -dir * vw * 0.42, rotation: -dir * 16, scale: 0.78, autoAlpha: 0, ...(lite ? {} : { filter: "blur(6px)" }), duration: 0.85, ease: "power3.in" }, 0);
       tl.to(q(out, "[data-letter]"), { xPercent: -dir * 40, autoAlpha: 0, duration: 0.6, ease: "power2.in", stagger: { each: 0.025, from: dir > 0 ? "start" : "end" } }, 0);
@@ -413,7 +415,8 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
     <div
       ref={ref}
       aria-hidden={hidden}
-      className="absolute inset-0 overflow-clip"
+      data-active={!hidden}
+      className="hero-stage absolute inset-0 overflow-clip"
       style={{ ...themeStyle(theme), visibility: initiallyVisible ? "visible" : "hidden" } as React.CSSProperties}
     >
       <div data-bg className="grain absolute inset-0 overflow-hidden" style={{ background: `radial-gradient(115% 85% at 50% 42%, ${theme.colors.secondary} 0%, ${theme.colors.primary} 52%, ${theme.colors.surface} 100%)` }}>
@@ -429,7 +432,7 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
       <div className="pointer-events-none absolute inset-x-0 top-[46%] flex -translate-y-1/2 justify-center max-md:top-[31%] max-md:scale-[1.35]" aria-hidden="true">
         <div data-depth={DEPTH.word} className="display flex overflow-hidden whitespace-nowrap leading-[0.8]" style={{ fontSize: `min(${wordSize}vw, 52vh)`, color: `color-mix(in oklab, ${theme.colors.accent} 22%, transparent)` }}>
           {letters.map((ch, i) => (
-            <span key={i} data-letter className="inline-block" style={{ textShadow: "0 30px 80px rgb(0 0 0 / 0.12)" }}>{ch}</span>
+            <span key={i} data-letter className="inline-block md:[text-shadow:0_30px_80px_rgb(0_0_0/0.12)]">{ch}</span>
           ))}
         </div>
       </div>
@@ -437,9 +440,11 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
       {product.image && (
         <div className="pointer-events-none absolute left-1/2 top-[50%] aspect-[895/1120] h-[min(76vh,46vw)] -translate-x-1/2 -translate-y-1/2 max-md:top-[36%] max-md:h-[54svh]">
           <div data-depth={DEPTH.cup} className="h-full">
-          <div data-cup-move className="relative h-full">
-            <div data-cup-shadow aria-hidden="true" className="absolute -bottom-[2%] left-1/2 h-[6%] w-[46%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-xl" />
-            <div data-cup-float className="h-full will-change-transform">
+          <div data-cup-move className="relative h-full will-change-transform">
+            <div className="absolute -bottom-[2%] left-1/2 h-[6%] w-[46%] -translate-x-1/2">
+              <div data-cup-shadow aria-hidden="true" className="hero-float-shadow h-full w-full rounded-[50%]" style={{ background: "radial-gradient(closest-side, rgb(0 0 0 / 0.4), transparent)" }} />
+            </div>
+            <div data-cup-float className="hero-float-cup h-full">
               <div data-cup-tilt className="h-full">
                 <Image
                   src={product.image}
@@ -467,7 +472,7 @@ function ParticleLayer({ items, depth }: { items: PlacedParticle[]; depth: numbe
   if (items.length === 0) return null;
   return (
     <div data-depth={depth} className="particles-in pointer-events-none absolute inset-0" aria-hidden="true">
-      {items.map((p) => (
+      {items.map((p, i) => (
         <div
           key={p.id}
           data-p-move
@@ -479,12 +484,9 @@ function ParticleLayer({ items, depth }: { items: PlacedParticle[]; depth: numbe
           <div className="-translate-x-1/2 -translate-y-1/2">
           <div
             data-p-float
-            data-drift={p.drift}
-            data-spin={p.spin}
-            data-duration={p.duration}
-            data-delay={p.delay}
-            className="will-change-transform"
-            style={{ rotate: `${p.rotate}deg`, filter: p.blur ? `blur(${p.blur}px)` : undefined, opacity: p.opacity }}
+            data-v={i % 3}
+            className="hero-float-p"
+            style={{ rotate: `${p.rotate}deg`, filter: p.blur ? `blur(${p.blur}px)` : undefined, opacity: p.opacity, animationDuration: `${p.duration}s`, animationDelay: `-${p.delay}s` }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.src} alt="" draggable={false} decoding="async" className="h-auto w-full md:drop-shadow-[0_18px_24px_rgba(0,0,0,0.25)]" />

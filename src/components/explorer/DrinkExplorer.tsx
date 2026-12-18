@@ -3,15 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Product } from "@/lib/catalog/types";
 import { defaultSelection, unitPrice } from "@/lib/pricing";
 import { lineFromSelection } from "@/lib/cart/fromProduct";
 import { useCart } from "@/lib/cart/store";
 import { useMoney } from "@/components/site/StoreProvider";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
-
-gsap.registerPlugin(ScrollTrigger);
 
 type Content = { eyebrow?: string; title?: string; title_accent?: string; body?: string };
 
@@ -23,14 +20,29 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
   const money = useMoney();
   const add = useCart((s) => s.add);
 
-  // Reveal on scroll.
+  // Reveal on scroll. IntersectionObserver instead of ScrollTrigger: once registered, ScrollTrigger
+  // keeps a requestAnimationFrame loop running forever, which costs every phone a main-thread frame.
   useEffect(() => {
-    if (reduced || !sectionRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from("[data-ex-head] > *", { y: 40, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: "[data-ex-head]", start: "top 80%" } });
-      gsap.from("[data-ex-card]", { y: 80, autoAlpha: 0, rotation: 2, duration: 1.2, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: trackRef.current, start: "top 85%" } });
-    }, sectionRef);
-    return () => ctx.revert();
+    const section = sectionRef.current;
+    if (reduced || !section) return;
+    const ctx = gsap.context(() => {}, section);
+    const reveal = (trigger: Element | null, targets: string, from: gsap.TweenVars, to: gsap.TweenVars) => {
+      if (!trigger) return null;
+      const els = section.querySelectorAll(targets);
+      ctx.add(() => gsap.set(els, from));
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        ctx.add(() => gsap.to(els, to));
+      }, { rootMargin: "0px 0px -15% 0px" });
+      io.observe(trigger);
+      return io;
+    };
+    const ios = [
+      reveal(section.querySelector("[data-ex-head]"), "[data-ex-head] > *", { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: "expo.out", stagger: 0.08 }),
+      reveal(trackRef.current, "[data-ex-card]", { y: 80, autoAlpha: 0, rotation: 2 }, { y: 0, autoAlpha: 1, rotation: 0, duration: 1.2, ease: "expo.out", stagger: 0.08 }),
+    ];
+    return () => { ios.forEach((io) => io?.disconnect()); ctx.revert(); };
   }, [reduced]);
 
   // Phones: once the cards come into view, nudge the row so it is obvious it slides.
@@ -130,7 +142,7 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
         </div>
         <p className="mt-6 flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-forest-600 md:hidden" aria-hidden="true">
           Swipe to explore
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="swipe-hint"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span className="swipe-hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         </p>
       </div>
 
