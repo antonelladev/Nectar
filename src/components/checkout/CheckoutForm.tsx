@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { quoteCart } from "@/app/actions/cart";
 import { getSlots, placeOrder } from "@/app/actions/order";
 import { cartSubtotal, useCart } from "@/lib/cart/store";
+import { BO_MOBILE_HINT, normalizeBoMobile } from "@/lib/phone";
 import { useMoney } from "@/components/site/StoreProvider";
 import { useHydrated } from "@/lib/hooks/useHydrated";
 import type { PaymentMethod, StoreSettings } from "@/lib/catalog/types";
@@ -40,6 +41,9 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName 
   const [slot, setSlot] = useState("");
   const [payment, setPayment] = useState(paymentMethods[0]?.slug ?? "");
   const [form, setForm] = useState({ name: defaultName, phone: "", address: "", notes: "" });
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const phoneOk = normalizeBoMobile(form.phone) !== null;
+  const phoneError = phoneTouched && form.phone.trim() && !phoneOk ? BO_MOBILE_HINT : undefined;
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [submitting, startSubmit] = useTransition();
   const [loadingSlots, startSlots] = useTransition();
@@ -95,6 +99,7 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!phoneOk) { setPhoneTouched(true); setError({ message: BO_MOBILE_HINT, field: "phone" }); return; }
     startSubmit(async () => {
       const res = await placeOrder({
         name: form.name,
@@ -129,8 +134,20 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead, defaultName 
             <Field label="Name" error={fieldErr("name")}>
               <input className={inputCls} autoComplete="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={!!fieldErr("name")} placeholder="Your name" />
             </Field>
-            <Field label="Phone" error={fieldErr("phone")}>
-              <input className={inputCls} type="tel" autoComplete="tel" inputMode="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} aria-invalid={!!fieldErr("phone")} placeholder="+591 7…" />
+            <Field label="Mobile (WhatsApp)" error={phoneError ?? fieldErr("phone")}>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base font-semibold text-ink/55 sm:left-5" aria-hidden="true">+591</span>
+                <input
+                  className={`${inputCls} pl-16 sm:pl-[4.25rem]`}
+                  type="tel" autoComplete="tel-national" inputMode="numeric" required maxLength={16}
+                  value={form.phone}
+                  onChange={(e) => { setForm({ ...form, phone: e.target.value }); if (phoneTouched) setPhoneTouched(false); }}
+                  onBlur={() => setPhoneTouched(true)}
+                  aria-invalid={!!phoneError || !!fieldErr("phone")}
+                  aria-label="Mobile number, Bolivia (+591)"
+                  placeholder="7123 4567"
+                />
+              </div>
             </Field>
           </div>
         </Step>

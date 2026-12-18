@@ -3,6 +3,7 @@ import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
 import { serverClient } from "@/lib/supabase/server";
 import { humanizeDbError } from "@/lib/errors";
+import { BO_MOBILE_HINT, normalizeBoMobile } from "@/lib/phone";
 
 const DateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -16,7 +17,8 @@ export async function getSlots(day: string): Promise<{ slot: string; remaining: 
 
 const OrderInput = z.object({
   name: z.string().trim().min(2, "Please enter your name.").max(80),
-  phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,20}$/, "Please enter a valid phone number."),
+  // Normalised to +591XXXXXXXX; anything that is not a Bolivian mobile number is rejected.
+  phone: z.string().trim().max(24).transform((v, ctx) => normalizeBoMobile(v) ?? (ctx.addIssue({ code: "custom", message: BO_MOBILE_HINT }), z.NEVER)),
   fulfillment: z.enum(["pickup", "delivery"]),
   scheduledFor: z.iso.datetime({ offset: true, message: "Please choose a time." }),
   address: z.string().trim().max(240).optional(),
