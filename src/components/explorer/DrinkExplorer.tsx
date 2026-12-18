@@ -216,7 +216,7 @@ function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; i
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed opacity-80">{p.description}</p>
         <div className="mt-5 flex gap-2.5">
           <Link href={`/drinks/${p.slug}`} className="btn btn-ghost h-12 flex-1 px-3 text-[0.66rem] tracking-[0.1em] sm:px-4 sm:text-[0.72rem]" style={{ color: c.text }}>
-            Explore universe
+            Customize
           </Link>
           {!comingSoon && (
             <button type="button" onClick={onAdd} disabled={!p.available} className="btn h-12 flex-1 px-3 text-[0.66rem] tracking-[0.1em] sm:px-4 sm:text-[0.72rem]" style={{ background: c.text, color: c.primary }}>

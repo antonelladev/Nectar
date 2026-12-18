@@ -313,9 +313,6 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
             {content.cta_primary ?? "Customize"}
             <Arrow />
           </Link>
-          <Link href={`/drinks/${info.slug}#universe`} className="btn btn-ghost max-md:hidden">
-            {content.cta_secondary ?? "Explore universe"}
-          </Link>
           <span className="display ml-auto text-4xl tabular-nums md:hidden">{money(price)}</span>
         </div>
       </div>

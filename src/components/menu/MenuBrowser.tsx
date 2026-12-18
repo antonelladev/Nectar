@@ -120,7 +120,7 @@ export function MenuBrowser({ products, categories }: { products: Product[]; cat
                   <div className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
                     <div className="flex flex-col gap-1 min-[420px]:flex-row min-[420px]:items-start min-[420px]:justify-between min-[420px]:gap-2">
                       <div className="min-w-0">
-                        <h3 className="display text-[1.7rem] leading-[0.95] md:text-3xl"><Link href={`/drinks/${p.slug}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">{p.name}</Link></h3>
+                        <h3 className="display text-[1.7rem] leading-[0.95] md:text-3xl">{p.name}</h3>
                         <p className="text-xs text-ink/50">{p.subtitle}</p>
                       </div>
                       <p className="display shrink-0 text-xl tabular-nums min-[420px]:text-2xl">{money(unitPrice(p, sel))}</p>
@@ -130,9 +130,15 @@ export function MenuBrowser({ products, categories }: { products: Product[]; cat
                       <span className={`h-1.5 w-1.5 rounded-full ${orderable ? "bg-forest-600" : "bg-ink/30"}`} />
                       {orderable ? "Available today" : p.tags.includes("coming-soon") ? "Coming soon" : "Sold out"}
                     </p>
-                    {/* One action per card: tapping the photo or name opens the drink to customise it. */}
+                    {/* Two clear choices per card: quick add with the default recipe, or customise (size, milk, extras). */}
                     <div className="mt-auto pt-4">
                       <button type="button" disabled={!orderable} onClick={() => add(lineFromSelection(p, sel))} className="btn btn-dark h-11 w-full px-3 text-[0.7rem]" aria-label={`Add ${p.name} to bag`}>{orderable ? "Add to bag" : "Not available yet"}</button>
+                      {orderable && (
+                        <Link href={`/drinks/${p.slug}`} className="mt-2 flex items-center justify-center gap-1.5 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-forest-600 hover:text-ink">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" strokeLinecap="round" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+                          Customize<span className="sr-only"> {p.name}</span>
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </motion.li>

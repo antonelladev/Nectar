@@ -149,6 +149,15 @@ export function BagDrawer() {
                     Checkout · {money(subtotal)}
                   </Link>
                   {hasInvalid && <p className="mt-2 text-center text-xs text-red-700">Remove unavailable items to continue.</p>}
+                  {/* Keep browsing: on the menu just close the bag, elsewhere go to the menu.
+                      (Reads location at click time: usePathname here would block prerendering.) */}
+                  <Link
+                    href="/menu"
+                    onClick={(e) => { if (window.location.pathname === "/menu") e.preventDefault(); setOpen(false); }}
+                    className="btn mt-2.5 w-full text-ink ring-1 ring-ink/20 hover:ring-ink"
+                  >
+                    Keep browsing
+                  </Link>
                 </footer>
               </>
             )}
