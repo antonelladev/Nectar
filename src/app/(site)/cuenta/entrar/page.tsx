@@ -23,5 +23,7 @@ export default function AccountEntryPage({ searchParams }: PageProps<"/cuenta/en
 
 async function Mode({ searchParams }: { searchParams: PageProps<"/cuenta/entrar">["searchParams"] }) {
   const sp = await searchParams;
-  return <AuthForm mode={sp.modo === "registro" ? "signup" : "signin"} />;
+  const mode = sp.modo === "registro" ? "signup" : "signin";
+  // key: switching modes by client navigation must remount the form, or useActionState keeps the previous action.
+  return <AuthForm key={mode} mode={mode} />;
 }
