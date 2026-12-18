@@ -11,6 +11,9 @@ import { useMoney } from "@/components/site/StoreProvider";
 
 type Sort = "featured" | "price-asc" | "price-desc" | "name";
 
+/** Search and sort only earn their space once the menu is long enough to need them. */
+const TOOLS_FROM = 12;
+
 export function MenuBrowser({ products, categories }: { products: Product[]; categories: Category[] }) {
   const [cat, setCat] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -37,25 +40,30 @@ export function MenuBrowser({ products, categories }: { products: Product[]; cat
   }, [products, cat, query, sort]);
 
   const activeCategory = categories.find((c) => c.slug === cat);
+  const showTools = products.length >= TOOLS_FROM;
+  // Skip empty categories and ones that just repeat "All".
+  const tabs = [{ slug: "all", name: "All", count: products.length }, ...categories.map((c) => ({ slug: c.slug, name: c.name, count: counts[c.slug] ?? 0 })).filter((c) => c.count > 0 && c.count < products.length)];
 
   return (
     <div className="mx-auto max-w-[1600px] px-5 pb-24 md:px-10">
-      <div className="sticky top-16 z-20 -mx-5 border-b border-ink/10 bg-cream/90 px-5 py-4 backdrop-blur-xl md:top-20 md:-mx-10 md:px-10">
+      {(tabs.length > 1 || showTools) && (
+      <div className="sticky top-16 z-20 -mx-5 border-b border-ink/10 bg-cream px-5 py-3 md:top-20 md:-mx-10 md:bg-cream/90 md:px-10 md:py-4 md:backdrop-blur-xl">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1" role="tablist" aria-label="Menu categories">
-            {[{ slug: "all", name: "All", count: products.length }, ...categories.map((c) => ({ slug: c.slug, name: c.name, count: counts[c.slug] }))].map((c) => (
+            {tabs.map((c) => (
               <button
                 key={c.slug}
                 type="button"
                 role="tab"
                 aria-selected={cat === c.slug}
                 onClick={() => setCat(c.slug)}
-                className={`shrink-0 rounded-full px-4 py-2.5 text-[0.75rem] font-bold uppercase tracking-[0.14em] transition-colors ${cat === c.slug ? "bg-forest text-cream" : "ring-1 ring-ink/15 hover:ring-ink/40"}`}
+                className={`shrink-0 rounded-full px-3.5 py-2 text-[0.7rem] md:px-4 md:py-2.5 md:text-[0.75rem] font-bold uppercase tracking-[0.14em] transition-colors ${cat === c.slug ? "bg-forest text-cream" : "ring-1 ring-ink/15 hover:ring-ink/40"}`}
               >
                 {c.name} <span className="ml-1 opacity-55">{c.count}</span>
               </button>
             ))}
           </div>
+          {showTools && (
           <div className="flex gap-2">
             <label className="relative flex-1 lg:w-72">
               <span className="sr-only">Search the menu</span>
@@ -79,8 +87,10 @@ export function MenuBrowser({ products, categories }: { products: Product[]; cat
               <svg className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </label>
           </div>
+          )}
         </div>
       </div>
+      )}
 
       {activeCategory?.description && <p className="mt-8 text-lg text-ink/60">{activeCategory.description}</p>}
 
@@ -91,7 +101,7 @@ export function MenuBrowser({ products, categories }: { products: Product[]; cat
           <button type="button" onClick={() => { setCat("all"); setQuery(""); }} className="btn btn-dark mt-8">See all drinks</button>
         </div>
       ) : (
-        <motion.ul layout className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <motion.ul layout className="mt-6 grid gap-4 sm:grid-cols-2 md:mt-8 md:gap-5 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {list.map((p) => {
               const c = p.theme.colors;
@@ -106,22 +116,22 @@ export function MenuBrowser({ products, categories }: { products: Product[]; cat
                       <span className="display absolute inset-0 grid place-items-center text-4xl" style={{ color: c.accent }}>{p.theme.word}</span>
                     )}
                   </Link>
-                  <div className="flex min-w-0 flex-1 flex-col p-5">
+                  <div className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="display text-3xl">{p.name}</h3>
+                        <h3 className="display text-[1.7rem] leading-[0.95] md:text-3xl"><Link href={`/drinks/${p.slug}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">{p.name}</Link></h3>
                         <p className="text-xs text-ink/50">{p.subtitle}</p>
                       </div>
                       <p className="display shrink-0 text-2xl tabular-nums">{money(unitPrice(p, sel))}</p>
                     </div>
-                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-ink/65">{p.description}</p>
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/65 md:line-clamp-3">{p.description}</p>
                     <p className={`mt-3 inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-[0.14em] ${orderable ? "text-forest-600" : "text-ink/40"}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${orderable ? "bg-forest-600" : "bg-ink/30"}`} />
                       {orderable ? "Available today" : p.tags.includes("coming-soon") ? "Coming soon" : "Sold out"}
                     </p>
-                    <div className="mt-auto flex gap-2 pt-4">
-                      <Link href={`/drinks/${p.slug}`} className="btn h-11 flex-1 px-3 text-[0.7rem] ring-1 ring-ink/20 hover:ring-ink">Custom</Link>
-                      <button type="button" disabled={!orderable} onClick={() => add(lineFromSelection(p, sel))} className="btn btn-dark h-11 flex-1 px-3 text-[0.7rem]" aria-label={`Add ${p.name} to bag`}>Add</button>
+                    {/* One action per card: tapping the photo or name opens the drink to customise it. */}
+                    <div className="mt-auto pt-4">
+                      <button type="button" disabled={!orderable} onClick={() => add(lineFromSelection(p, sel))} className="btn btn-dark h-11 w-full px-3 text-[0.7rem]" aria-label={`Add ${p.name} to bag`}>{orderable ? "Add to bag" : "Not available yet"}</button>
                     </div>
                   </div>
                 </motion.li>

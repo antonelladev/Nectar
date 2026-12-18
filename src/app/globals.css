@@ -106,6 +106,13 @@ body {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
+@keyframes swipe-hint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.swipe-hint { animation: swipe-hint 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .swipe-hint { animation: none; } }
+
+@keyframes particles-in { from { opacity: 0; } }
+.particles-in { animation: particles-in 0.6s ease-out both; }
+
 .nav-surface {
   background: color-mix(in oklab, var(--nav-bg, #f5f0e3) 72%, transparent);
   backdrop-filter: blur(16px) saturate(1.4);
@@ -116,7 +123,14 @@ body {
    The film grain is barely visible there, and backdrop blur is re-computed on every frame. */
 @media (max-width: 767px) {
   .grain::after { display: none; }
-  .nav-surface { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--nav-bg, #f5f0e3); }
+  @keyframes swipe-hint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.swipe-hint { animation: swipe-hint 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .swipe-hint { animation: none; } }
+
+@keyframes particles-in { from { opacity: 0; } }
+.particles-in { animation: particles-in 0.6s ease-out both; }
+
+.nav-surface { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--nav-bg, #f5f0e3); }
   .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in oklab, var(--u-text) 14%, transparent); }
 }
 .no-scrollbar { scrollbar-width: none; }

@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product, Promotion } from "@/lib/catalog/types";
 
-type Content = { title?: string; accent?: string; body?: string; stats?: { value: string; label: string }[] };
+// Stats were removed on purpose: figures like "100%" or "4 min" had nothing to back them.
+type Content = { title?: string; accent?: string; body?: string };
 
 export function Manifesto({ content, products, promotion }: { content: Content; products: Product[]; promotion?: Promotion }) {
   const strip = products.filter((p) => p.image).slice(0, 6);
@@ -10,10 +11,10 @@ export function Manifesto({ content, products, promotion }: { content: Content; 
     <section className="relative overflow-hidden bg-sage py-24 text-ink md:py-36" aria-labelledby="manifesto-title">
       <div className="mx-auto grid max-w-[1600px] gap-16 px-5 md:grid-cols-2 md:px-10">
         <div>
-          <p className="eyebrow text-nectar">The NECTAR way</p>
+          <p className="eyebrow text-forest-600">The NECTAR way</p>
           <h2 id="manifesto-title" className="mt-5 text-[clamp(3rem,7vw,6.5rem)] leading-[0.88]">
             <span className="display block">{content.title}</span>
-            <span className="serif-accent block text-nectar">{content.accent}</span>
+            <span className="serif-accent block text-forest-600">{content.accent}</span>
           </h2>
           <p className="mt-8 max-w-lg text-lg leading-relaxed text-ink/70">{content.body}</p>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -21,19 +22,11 @@ export function Manifesto({ content, products, promotion }: { content: Content; 
             <Link href="/story" className="btn text-ink ring-1 ring-ink/30 hover:ring-ink">Our story</Link>
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-12">
-          <dl className="grid grid-cols-3 gap-4 border-t border-ink/15 pt-8">
-            {(content.stats ?? []).map((s) => (
-              <div key={s.label}>
-                <dt className="order-2 mt-2 text-xs uppercase tracking-[0.16em] text-ink/55">{s.label}</dt>
-                <dd className="display text-[clamp(2.6rem,5vw,4.5rem)] text-ink">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="flex flex-col justify-end gap-12">
           {promotion && (
-            <div className="relative overflow-hidden rounded-[2rem] bg-cream/[0.06] p-8 ring-1 ring-cream/10">
-              <p className="eyebrow text-nectar">Now pouring</p>
-              <p className="display mt-3 text-5xl">{promotion.title}</p>
+            <div className="relative overflow-hidden rounded-[2rem] bg-ivory/60 p-6 ring-1 ring-ink/10 md:p-8">
+              <p className="eyebrow text-forest-600">Now pouring</p>
+              <p className="display mt-3 text-4xl md:text-5xl">{promotion.title}</p>
               {promotion.body && <p className="mt-3 max-w-sm text-ink/70">{promotion.body}</p>}
               {promotion.ctaHref && promotion.ctaLabel && (
                 <Link href={promotion.ctaHref} className="btn mt-6 bg-nectar text-ink hover:-translate-y-0.5">{promotion.ctaLabel}</Link>

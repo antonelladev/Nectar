@@ -22,7 +22,8 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
   const total = universes.length;
   const [index, setIndex] = useState(0);
   const [infoIndex, setInfoIndex] = useState(0);
-  const [density, setDensity] = useState(1);
+  // 0 until mounted: particles are client-only, so phones never render (and then throw away) the desktop set.
+  const [density, setDensity] = useState(0);
   const [sizeByProduct, setSizeByProduct] = useState<Record<string, string>>({});
   const reduced = useReducedMotion();
   const money = useMoney();
@@ -38,13 +39,13 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
   const goRef = useRef<(target: number, dirHint?: 1 | -1) => void>(() => {});
 
   const placed = useMemo(
-    () => universes.map((u) => placeParticles(u.theme, u.id, density)),
+    () => universes.map((u) => (density ? placeParticles(u.theme, u.id, density) : [])),
     [universes, density],
   );
 
   // Fewer particles on smaller screens.
   useEffect(() => {
-    const set = () => setDensity(window.innerWidth < 768 ? 0.5 : window.innerWidth < 1280 ? 0.8 : 1);
+    const set = () => setDensity(window.innerWidth < 768 ? 0.35 : window.innerWidth < 1280 ? 0.8 : 1);
     set();
     window.addEventListener("resize", set);
     return () => window.removeEventListener("resize", set);
@@ -417,9 +418,10 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
     >
       <div data-bg className="grain absolute inset-0 overflow-hidden" style={{ background: `radial-gradient(115% 85% at 50% 42%, ${theme.colors.secondary} 0%, ${theme.colors.primary} 52%, ${theme.colors.surface} 100%)` }}>
         {theme.background && (
-          <Image src={theme.background} alt="" fill priority={priority} sizes="100vw" className="scale-110 object-cover opacity-45 mix-blend-soft-light md:blur-[2px]" />
+          <Image src={theme.background} alt="" fill priority={priority} sizes="100vw" className="scale-110 object-cover opacity-20 md:opacity-45 md:mix-blend-soft-light md:blur-[2px]" />
         )}
-        <div className="absolute left-1/2 top-[46%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-[80px]" style={{ background: theme.colors.accent }} />
+        {/* Glow as a gradient, not a blur filter: same look, no per-frame blur when the stage animates. */}
+        <div className="absolute left-1/2 top-[46%] h-[110vmin] w-[110vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50" style={{ background: `radial-gradient(closest-side, ${theme.colors.accent}, color-mix(in srgb, ${theme.colors.accent} 45%, transparent) 45%, transparent)` }} />
       </div>
 
       <ParticleLayer items={layer("back")} depth={DEPTH.back} />
@@ -464,7 +466,7 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
 function ParticleLayer({ items, depth }: { items: PlacedParticle[]; depth: number }) {
   if (items.length === 0) return null;
   return (
-    <div data-depth={depth} className="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div data-depth={depth} className="particles-in pointer-events-none absolute inset-0" aria-hidden="true">
       {items.map((p) => (
         <div
           key={p.id}

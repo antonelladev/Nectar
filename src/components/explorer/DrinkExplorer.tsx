@@ -33,6 +33,25 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
     return () => ctx.revert();
   }, [reduced]);
 
+  // Phones: once the cards come into view, nudge the row so it is obvious it slides.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || reduced || window.innerWidth >= 768) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      if (track.scrollLeft > 0) return;
+      setTimeout(() => {
+        track.style.scrollSnapType = "none";
+        const back = () => { track.scrollTo({ left: 0, behavior: "smooth" }); setTimeout(() => { track.style.scrollSnapType = ""; }, 500); };
+        track.scrollTo({ left: 72, behavior: "smooth" });
+        setTimeout(back, 520);
+      }, 450);
+    }, { threshold: 0.6 });
+    io.observe(track);
+    return () => io.disconnect();
+  }, [reduced]);
+
   // Progress indicator + mouse drag-to-scroll.
   useEffect(() => {
     const track = trackRef.current;
@@ -96,7 +115,7 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
           </div>
           <div className="md:pb-4">
             <p className="max-w-md text-lg leading-relaxed text-ink/70">{content.body}</p>
-            <div className="mt-8 flex items-center gap-4">
+            <div className="mt-8 hidden items-center gap-4 md:flex">
               <button type="button" onClick={() => scrollBy(-1)} aria-label="Scroll drinks left" className="grid h-14 w-14 place-items-center rounded-full ring-1 ring-ink/20 transition hover:bg-ink hover:text-cream">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="-scale-x-100"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
@@ -109,11 +128,15 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
             </div>
           </div>
         </div>
+        <p className="mt-6 flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-forest-600 md:hidden" aria-hidden="true">
+          Swipe to explore
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="swipe-hint"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </p>
       </div>
 
       <ul
         ref={trackRef}
-        className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-6 md:gap-6 md:mt-20 md:cursor-grab md:px-10 md:active:cursor-grabbing"
+        className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-6 md:gap-6 md:mt-20 md:cursor-grab md:px-10 md:active:cursor-grabbing"
         style={{ scrollPaddingInline: "clamp(1.25rem, 2.5vw, 2.5rem)" }}
         aria-label="Signature drinks"
       >
