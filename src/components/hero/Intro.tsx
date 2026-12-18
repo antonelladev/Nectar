@@ -5,12 +5,7 @@ import { Drop } from "@/components/brand/Logo";
 
 const KEY = "nectar-intro-seen";
 /** Transparent ingredient particles from the library, bursting out of the splash. */
-const PARTICLES = [
-  "/assets/particles/tea-leaf.webp",
-  "/assets/particles/matcha-powder.webp",
-  "/assets/particles/ice-cube.webp",
-  "/assets/particles/milk-splash.webp",
-];
+const PARTICLES = ["/assets/intro/particles/p00.webp", "/assets/intro/particles/p01.webp", "/assets/intro/particles/p02.webp", "/assets/intro/particles/p03.webp", "/assets/intro/particles/p04.webp", "/assets/intro/particles/p05.webp", "/assets/intro/particles/p06.webp", "/assets/intro/particles/p07.webp", "/assets/intro/particles/p08.webp", "/assets/intro/particles/p09.webp", "/assets/intro/particles/p10.webp", "/assets/intro/particles/p11.webp", "/assets/intro/particles/p12.webp", "/assets/intro/particles/p13.webp", "/assets/intro/particles/p14.webp", "/assets/intro/particles/p15.webp", "/assets/intro/particles/p16.webp", "/assets/intro/particles/p17.webp", "/assets/intro/particles/p18.webp", "/assets/intro/particles/p19.webp", "/assets/intro/particles/p20.webp", "/assets/intro/particles/p21.webp", "/assets/intro/particles/p22.webp", "/assets/intro/particles/p23.webp", "/assets/intro/particles/p24.webp", "/assets/intro/particles/p25.webp", "/assets/intro/particles/p26.webp", "/assets/intro/particles/p27.webp", "/assets/intro/particles/p28.webp", "/assets/intro/particles/p29.webp", "/assets/intro/particles/p30.webp", "/assets/intro/particles/p31.webp", "/assets/intro/particles/p32.webp", "/assets/intro/particles/p33.webp", "/assets/intro/particles/p34.webp", "/assets/intro/particles/p35.webp", "/assets/intro/particles/p36.webp", "/assets/intro/particles/p37.webp", "/assets/intro/particles/p38.webp", "/assets/intro/particles/p39.webp", "/assets/intro/particles/p40.webp", "/assets/intro/particles/p41.webp", "/assets/intro/particles/p42.webp", "/assets/intro/particles/p43.webp", "/assets/intro/particles/p44.webp", "/assets/intro/particles/p45.webp"];
 
 /**
  * ~2 s opening, built in layers:
@@ -89,16 +84,16 @@ export function Intro({ tagline }: { tagline: string }) {
       </div>
 
       {/* 3. Ingredient burst */}
-      {PARTICLES.map((src) => (
+      {PARTICLES.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} data-i-p src={src} alt="" className="pointer-events-none absolute left-1/2 top-1/2 w-[7vmin] -translate-x-1/2 -translate-y-1/2 opacity-0" style={{ filter: "drop-shadow(0 6px 10px rgb(29 33 24 / 0.18))" }} />
+        <img key={src} data-i-p src={src} alt="" className="pointer-events-none absolute left-1/2 top-1/2 w-[var(--pw)] -translate-x-1/2 -translate-y-1/2 opacity-0" style={{ filter: "drop-shadow(0 6px 10px rgb(29 33 24 / 0.18))", ["--pw" as string]: `${5 + ((i * 37) % 11)}vmin` }} />
       ))}
 
       {/* 4. Logo and tagline */}
       <div data-i-content className="relative flex flex-col items-center">
         <div className="flex items-center gap-[0.22em] text-[clamp(3.75rem,12vw,10rem)] leading-none">
           <span data-i-drop className="inline-block text-[#f2c95c] opacity-0 drop-shadow-[0_8px_18px_rgb(29_33_24/0.35)]"><Drop className="h-[0.9em] w-auto" /></span>
-          <span className="display flex overflow-hidden tracking-[0.05em] text-[#3d5624]">
+          <span className="display flex overflow-hidden tracking-[0.05em] text-[#5a7a33]">
             {"NECTAR".split("").map((c) => <span key={c} data-i-letter className="inline-block">{c}</span>)}
           </span>
         </div>

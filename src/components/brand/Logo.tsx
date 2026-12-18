@@ -1,8 +1,7 @@
 import type { SVGProps } from "react";
 
 /**
- * NECTAR mark: a liquid drop whose lower half holds a pool of light, cut by a single
- * rising wave. One continuous shape, so it reads at favicon size and on a cup.
+ * NECTAR mark: a liquid drop with one crescent highlight cut out of it.
  */
 export function Drop(props: SVGProps<SVGSVGElement>) {
   return (
@@ -10,7 +9,7 @@ export function Drop(props: SVGProps<SVGSVGElement>) {
       <path
         fillRule="evenodd"
         d="M32 2C32 2 6 33 6 52.5C6 67.1 17.6 78 32 78C46.4 78 58 67.1 58 52.5C58 33 32 2 32 2Z
-           M12 48Q22 42 32 48T52 48L52 53Q42 47 32 53T12 53Z"
+           M23.5 43C18.2 49.6 17.4 59.3 22.6 66.4C24 68.3 25.7 69.8 27.6 71C21.4 63.8 21.1 52.7 26.8 44.6C29.5 40.7 33.4 37.8 37.6 36.2C32.4 36.4 27 38.6 23.5 43Z"
       />
     </svg>
   );
@@ -22,7 +21,7 @@ export function Monogram({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <circle cx="32" cy="32" r="30" fill="currentColor" />
       <g transform="translate(20 10) scale(0.375)" fill="var(--logo-knockout, #F7F4E9)">
-        <path fillRule="evenodd" d="M32 2C32 2 6 33 6 52.5C6 67.1 17.6 78 32 78C46.4 78 58 67.1 58 52.5C58 33 32 2 32 2Z M12 48Q22 42 32 48T52 48L52 53Q42 47 32 53T12 53Z" />
+        <path fillRule="evenodd" d="M32 2C32 2 6 33 6 52.5C6 67.1 17.6 78 32 78C46.4 78 58 67.1 58 52.5C58 33 32 2 32 2Z M23.5 43C18.2 49.6 17.4 59.3 22.6 66.4C24 68.3 25.7 69.8 27.6 71C21.4 63.8 21.1 52.7 26.8 44.6C29.5 40.7 33.4 37.8 37.6 36.2C32.4 36.4 27 38.6 23.5 43Z" />
       </g>
     </svg>
   );
