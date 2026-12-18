@@ -6,6 +6,7 @@ import { Customizer } from "@/components/customizer/Customizer";
 import { NavTone } from "@/components/site/NavTone";
 import { getCatalog, getProduct, getSettings } from "@/lib/catalog/queries";
 import { SITE_URL } from "@/lib/env";
+import { T, Tx } from "@/components/i18n/T";
 
 export async function generateStaticParams() {
   const { products } = await getCatalog();
@@ -51,15 +52,15 @@ export default async function DrinkPage({ params }: PageProps<"/drinks/[slug]">)
         <div aria-hidden="true" className="display pointer-events-none absolute -left-[2vw] top-10 whitespace-nowrap text-[26vw] leading-none opacity-[0.06]">{product.theme.word}</div>
         <div className="relative mx-auto grid max-w-[1600px] gap-14 px-5 md:grid-cols-2 md:px-10">
           <div>
-            <p className="eyebrow opacity-70">Inside the universe</p>
+            <p className="eyebrow opacity-70"><T k="drink.inside" /></p>
             <h2 id="universe-title" className="mt-4 text-[clamp(3rem,7vw,6rem)] leading-[0.88]">
-              <span className="display block">{product.headline ?? product.name}</span>
+              <span className="display block">{product.headline ? <Tx>{product.headline}</Tx> : product.name}</span>
             </h2>
-            <p className="mt-8 max-w-lg text-lg leading-relaxed opacity-80">{product.longDescription ?? product.description}</p>
-            {product.calories && <p className="eyebrow mt-8 opacity-60">≈ {product.calories} kcal · medium, as standard</p>}
+            <p className="mt-8 max-w-lg text-lg leading-relaxed opacity-80"><Tx>{product.longDescription ?? product.description}</Tx></p>
+            {product.calories && <p className="eyebrow mt-8 opacity-60">≈ {product.calories} kcal · <T k="drink.medium" /></p>}
           </div>
           <div>
-            <p className="eyebrow opacity-70">What goes in</p>
+            <p className="eyebrow opacity-70"><T k="drink.goesIn" /></p>
             <ul className="mt-5 grid grid-cols-2 gap-3">
               {product.ingredients.map((ing, i) => (
                 <li key={ing} className="flex items-center gap-3 rounded-2xl px-4 py-4" style={{ background: `color-mix(in oklab, ${c.text} 7%, transparent)` }}>
@@ -67,7 +68,7 @@ export default async function DrinkPage({ params }: PageProps<"/drinks/[slug]">)
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={particles[i].src} alt="" className="h-10 w-10 object-contain" />
                   )}
-                  <span className="font-semibold">{ing}</span>
+                  <span className="font-semibold"><Tx>{ing}</Tx></span>
                 </li>
               ))}
             </ul>
@@ -78,7 +79,7 @@ export default async function DrinkPage({ params }: PageProps<"/drinks/[slug]">)
       {related.length > 0 && (
         <section className="bg-cream py-20 md:py-28" aria-labelledby="related-title">
           <div className="mx-auto max-w-[1600px] px-5 md:px-10">
-            <h2 id="related-title" className="display text-5xl md:text-7xl">Visit another universe</h2>
+            <h2 id="related-title" className="display text-5xl md:text-7xl"><T k="drink.another" /></h2>
             <ul className="mt-10 grid gap-5 sm:grid-cols-3">
               {related.map((r) => (
                 <li key={r.id}>

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AuthForm } from "./AuthForm";
 import { NavTone } from "@/components/site/NavTone";
 import { safeNext } from "@/lib/safeNext";
+import { T } from "@/components/i18n/T";
 
 export const metadata: Metadata = { title: "Sign in", description: "Sign in or create a NECTAR account to see your orders.", robots: { index: false, follow: false } };
 
@@ -32,7 +33,7 @@ async function Mode({ searchParams }: { searchParams: PageProps<"/cuenta/entrar"
       <Intro mode={mode} />
       {forCheckout && (
         <p className="mt-6 rounded-2xl bg-sage/70 p-4 text-sm font-semibold text-forest-600">
-          Sign in or create a free account to place your order. Your bag is saved.
+          <T k="auth.forCheckout" />
         </p>
       )}
       <AuthForm key={mode} mode={mode} next={next} />
@@ -43,10 +44,10 @@ async function Mode({ searchParams }: { searchParams: PageProps<"/cuenta/entrar"
 function Intro({ mode }: { mode: "signin" | "signup" }) {
   return (
     <header>
-      <p className="eyebrow text-forest-600">Your NECTAR</p>
-      <h1 className="display mt-3 text-[clamp(3rem,14vw,4.5rem)] leading-[0.9]">{mode === "signup" ? "Join NECTAR." : "Welcome back."}</h1>
+      <p className="eyebrow text-forest-600"><T k="acc.eyebrow" /></p>
+      <h1 className="display mt-3 text-[clamp(3rem,14vw,4.5rem)] leading-[0.9]"><T k={mode === "signup" ? "auth.join" : "auth.welcome"} /></h1>
       <p className="serif-accent mt-3 text-xl text-forest-600 md:text-2xl">
-        {mode === "signup" ? "Keep every order in one place." : "Every order, in one place."}
+        <T k={mode === "signup" ? "auth.joinSub" : "auth.welcomeSub"} />
       </p>
     </header>
   );

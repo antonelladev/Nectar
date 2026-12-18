@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Drop } from "@/components/brand/Logo";
+import { T, Tx } from "@/components/i18n/T";
 
 const KEY = "nectar-intro-seen";
 /** Transparent ingredient particles from the library, bursting out of the splash. */
@@ -102,7 +103,7 @@ export function Intro({ tagline }: { tagline: string }) {
             {"NECTAR".split("").map((c) => <span key={c} data-i-letter className="inline-block">{c}</span>)}
           </span>
         </div>
-        <p data-i-tag className="eyebrow mt-6 text-center text-[0.7rem] text-ink/75 opacity-0 md:text-sm">{tagline}</p>
+        <p data-i-tag className="eyebrow mt-6 text-center text-[0.7rem] text-ink/75 opacity-0 md:text-sm"><Tx>{tagline}</Tx></p>
       </div>
 
       <button
@@ -110,7 +111,7 @@ export function Intro({ tagline }: { tagline: string }) {
         onClick={skip}
         className="eyebrow absolute bottom-8 right-8 rounded-full bg-ink/10 px-4 py-2 text-ink/75 ring-1 ring-ink/25 transition hover:bg-ink/15 hover:text-ink hover:ring-ink/50"
       >
-        Skip intro
+        <T k="intro.skip" />
       </button>
     </div>
   );
