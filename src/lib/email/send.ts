@@ -19,6 +19,7 @@ export async function sendEmail(mail: Email): Promise<boolean> {
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) { console.error("Email failed", res.status, await res.text().catch(() => "")); return false; }
+    console.log("Email sent", mail.subject);
     return true;
   } catch (e) {
     console.error("Email failed", e);

@@ -78,6 +78,7 @@ export default async function SettingsPage() {
             <Field label="Email"><input name="email" type="email" defaultValue={contact.email ?? ""} className={inputCls} /></Field>
             <Field label="Address"><input name="address" defaultValue={contact.address ?? ""} className={inputCls} /></Field>
             <Field label="Hours note" hint="Shown in the footer"><input name="hours_note" defaultValue={contact.hours_note ?? ""} className={inputCls} /></Field>
+            <Field label="Order alerts email" hint="Private. New orders and QR payment alerts go here (falls back to the contact email)."><input name="orders_email" type="email" defaultValue={contact.orders_email ?? ""} className={inputCls} /></Field>
             <Field label="Instagram URL"><input name="instagram" type="url" defaultValue={social.instagram ?? ""} className={inputCls} /></Field>
             <Field label="TikTok URL"><input name="tiktok" type="url" defaultValue={social.tiktok ?? ""} className={inputCls} /></Field>
             <Field label="Facebook URL"><input name="facebook" type="url" defaultValue={social.facebook ?? ""} className={inputCls} /></Field>
