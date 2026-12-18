@@ -10,7 +10,7 @@ export function Drop(props: SVGProps<SVGSVGElement>) {
       <path
         fillRule="evenodd"
         d="M32 2C32 2 6 33 6 52.5C6 67.1 17.6 78 32 78C46.4 78 58 67.1 58 52.5C58 33 32 2 32 2Z
-           M12.5 50.5C17 47.6 21 47.6 25 50.5C29 53.4 33 53.4 38 50.5C43 47.6 47.5 47.6 51.5 50.5C50.4 58.5 42.4 66.5 32 66.5C21.6 66.5 13.6 58.5 12.5 50.5Z"
+           M12 48Q22 42 32 48T52 48L52 53Q42 47 32 53T12 53Z"
       />
     </svg>
   );
@@ -22,7 +22,7 @@ export function Monogram({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <circle cx="32" cy="32" r="30" fill="currentColor" />
       <g transform="translate(20 10) scale(0.375)" fill="var(--logo-knockout, #F7F4E9)">
-        <path fillRule="evenodd" d="M32 2C32 2 6 33 6 52.5C6 67.1 17.6 78 32 78C46.4 78 58 67.1 58 52.5C58 33 32 2 32 2Z M12.5 50.5C17 47.6 21 47.6 25 50.5C29 53.4 33 53.4 38 50.5C43 47.6 47.5 47.6 51.5 50.5C50.4 58.5 42.4 66.5 32 66.5C21.6 66.5 13.6 58.5 12.5 50.5Z" />
+        <path fillRule="evenodd" d="M32 2C32 2 6 33 6 52.5C6 67.1 17.6 78 32 78C46.4 78 58 67.1 58 52.5C58 33 32 2 32 2Z M12 48Q22 42 32 48T52 48L52 53Q42 47 32 53T12 53Z" />
       </g>
     </svg>
   );
