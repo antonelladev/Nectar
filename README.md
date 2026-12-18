@@ -363,6 +363,8 @@ Solo los nombres. Los valores van en `.env.local` en desarrollo y en la configur
 - **Dominio:** Cloudflare apunta `nectar` a Amplify con un CNAME en modo *DNS only*, así Amplify emite y renueva el certificado HTTPS.
 - **Correo:** Resend, con el dominio de envío verificado.
 
+Detalles en [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ---
 
 ## Estructura del proyecto
@@ -397,6 +399,7 @@ docs/                  arquitectura, marca, auditoría, inventario de recursos y
 - [Marca](docs/BRAND.md)
 - [Auditoría inicial](docs/AUDIT.md)
 - [Inventario de recursos](docs/ASSET_INVENTORY.md)
+- [Despliegue](docs/DEPLOYMENT.md)
 
 ---
 
