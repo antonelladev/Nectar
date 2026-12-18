@@ -6,13 +6,13 @@ import { formatMoney } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/env";
 import { sendEmail } from "./send";
 import { dateLocale, type Lang } from "@/lib/i18n/config";
-import { newOrderEmail, paymentReceivedEmail, paymentReportedEmail, type OrderForEmail } from "./templates";
+import { newOrderEmail, orderReceivedEmail, paymentReceivedEmail, paymentReportedEmail, type OrderForEmail } from "./templates";
 
 async function fmt(lang?: Lang) {
   const s = await getSettings();
   const when = new Intl.DateTimeFormat(lang ? dateLocale(lang) : s.locale, { timeZone: s.timezone, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
   return {
-    adminTo: s.contact?.email?.trim() || null,
+    adminTo: s.contact?.orders_email?.trim() || s.contact?.email?.trim() || null,
     f: { money: (n: number) => formatMoney(Number(n), s.currency, s.locale), when: (iso: string) => when.format(new Date(iso)) },
   };
 }
@@ -31,6 +31,16 @@ export async function notifyNewOrder(number: string, token: string, phone: strin
     if (!adminTo || !order) return;
     await sendEmail({ to: adminTo, ...newOrderEmail({ ...order, customer_phone: phone }, adminSearch(number), f) });
   } catch (e) { console.error("notifyNewOrder", e); }
+}
+
+/** Customer: we got your order (with the QR reminder when they pay by QR). */
+export async function notifyOrderReceived(number: string, token: string, to: string | null | undefined, lang: Lang = "es") {
+  try {
+    if (!to) return;
+    const [{ adminTo, f }, order] = await Promise.all([fmt(lang), publicOrder(number, token)]);
+    if (!order) return;
+    await sendEmail({ to, replyTo: adminTo ?? undefined, ...orderReceivedEmail(order, `${SITE_URL}/order/${number}?t=${token}`, f, lang) });
+  } catch (e) { console.error("notifyOrderReceived", e); }
 }
 
 /** Store owner: the customer tapped "I've paid", time to check the bank. */

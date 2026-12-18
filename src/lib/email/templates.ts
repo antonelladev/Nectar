@@ -68,3 +68,30 @@ export function paymentReportedEmail(o: OrderForEmail, adminUrl: string, f: Fmt)
     html: shell("A customer says they paid", `<p style="margin:0 0 16px;font-size:15px;line-height:1.6"><b>${esc(o.customer_name)}</b> says they paid <b>${esc(f.money(o.total))}</b> for order <b>${esc(o.number)}</b>. Check your bank for a transfer with the note <b>${esc(o.number)}</b>, then tap “Payment received”.</p>${button(adminUrl, "Open in the panel")}`),
   };
 }
+
+/** To the customer: we got the order. QR orders are reminded that we prepare once the payment arrives. */
+export function orderReceivedEmail(o: OrderForEmail, orderUrl: string, f: Fmt, lang: Lang = "en"): Omit<Email, "to"> {
+  const first = o.customer_name.split(" ")[0];
+  const qr = o.payment_kind === "bank_qr";
+  if (lang === "es") {
+    const method = CONTENT_ES[o.payment_method] ?? o.payment_method;
+    const when = `${o.fulfillment === "pickup" ? "Recojo" : "Delivery"}: ${f.when(o.scheduled_for)}`;
+    const next = qr
+      ? `Si todavía no pagaste, abre tu pedido para ver nuestro QR y pagar ${f.money(o.total)}. Empezamos a prepararlo cuando llegue el pago.`
+      : `Pago: ${method}.`;
+    return {
+      subject: `Recibimos tu pedido ${o.number}`,
+      text: `Hola ${first}:\n\nGracias por tu pedido ${o.number}.\n${when}\n${next}\n\n${o.items.map((i) => `${i.quantity} x ${i.name} — ${f.money(i.line_total)}`).join("\n")}\nTotal: ${f.money(o.total)}\n\nMira tu pedido: ${orderUrl}\n\nNECTAR`,
+      html: shell(`¡Gracias, ${esc(first)}!`, `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">Recibimos tu pedido <b>${esc(o.number)}</b>.<br>${esc(when)}<br>${esc(next)}</p>${itemsTable(o, f, "es")}${button(orderUrl, qr ? "Ver mi pedido y el QR" : "Ver mi pedido")}`),
+    };
+  }
+  const when = `${o.fulfillment === "pickup" ? "Pickup" : "Delivery"}: ${f.when(o.scheduled_for)}`;
+  const next = qr
+    ? `If you haven't paid yet, open your order to see our QR and pay ${f.money(o.total)}. We start preparing once the payment arrives.`
+    : `Payment: ${o.payment_method}.`;
+  return {
+    subject: `We got your order ${o.number}`,
+    text: `Hi ${first},\n\nThanks for your order ${o.number}.\n${when}\n${next}\n\n${o.items.map((i) => `${i.quantity} x ${i.name} — ${f.money(i.line_total)}`).join("\n")}\nTotal: ${f.money(o.total)}\n\nSee your order: ${orderUrl}\n\nNECTAR`,
+    html: shell(`Thanks, ${esc(first)}!`, `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">We got your order <b>${esc(o.number)}</b>.<br>${esc(when)}<br>${esc(next)}</p>${itemsTable(o, f)}${button(orderUrl, qr ? "See your order and QR" : "See your order")}`),
+  };
+}

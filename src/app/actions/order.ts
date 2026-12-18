@@ -3,7 +3,7 @@ import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
 import { serverClient } from "@/lib/supabase/server";
 import { humanizeDbError } from "@/lib/errors";
-import { notifyNewOrder, notifyPaymentReported } from "@/lib/email/notify";
+import { notifyNewOrder, notifyOrderReceived, notifyPaymentReported } from "@/lib/email/notify";
 import { boMobileHint, normalizeBoMobile } from "@/lib/phone";
 import { getT } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -72,7 +72,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     if (!known) console.error("place_order failed", error);
     return { ok: false, error: known ? humanizeDbError(code, lang) : t("err.placeFailed") };
   }
-  await notifyNewOrder(data.number, data.token, o.phone);
+  await Promise.all([notifyNewOrder(data.number, data.token, o.phone), notifyOrderReceived(data.number, data.token, auth.user.email, lang)]);
   return { ok: true, number: data.number, token: data.token };
 }
 
