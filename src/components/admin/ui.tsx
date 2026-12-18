@@ -58,6 +58,17 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wider ${map[status] ?? "bg-ink/10"}`}>{status}</span>;
 }
 
+export function PaymentPill({ status }: { status: string | null | undefined }) {
+  const map: Record<string, [string, string]> = {
+    awaiting: ["bg-amber-100 text-amber-900", "QR unpaid"],
+    reported: ["bg-sky-100 text-sky-900", "QR: check bank"],
+    paid: ["bg-emerald-100 text-emerald-900", "QR paid"],
+  };
+  const m = status ? map[status] : undefined;
+  if (!m) return null;
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wider ${m[0]}`}>{m[1]}</span>;
+}
+
 export function ButtonLink({ href, children, variant = "dark" }: { href: string; children: React.ReactNode; variant?: "dark" | "ghost" }) {
   return (
     <Link href={href} className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.14em] transition ${variant === "dark" ? "bg-forest text-cream hover:bg-forest-600" : "ring-1 ring-ink/15 hover:ring-ink/40"}`}>

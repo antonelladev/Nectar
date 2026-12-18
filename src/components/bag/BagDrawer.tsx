@@ -7,11 +7,14 @@ import { quoteCart } from "@/app/actions/cart";
 import { cartCount, cartSubtotal, useCart } from "@/lib/cart/store";
 import { useMoney } from "@/components/site/StoreProvider";
 import { useHydrated } from "@/lib/hooks/useHydrated";
+import { T, Tx } from "@/components/i18n/T";
+import { useT } from "@/lib/i18n/client";
 
 export function BagDrawer() {
   const { lines, open, setOpen, setQuantity, remove, applyQuote, lastAddedKey } = useCart();
   const money = useMoney();
   const mounted = useHydrated();
+  const { t, tx } = useT();
   const [syncing, startSync] = useTransition();
   const [syncError, setSyncError] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -26,7 +29,7 @@ export function BagDrawer() {
         applyQuote(q);
         setSyncError(null);
       } catch {
-        setSyncError("We couldn't confirm prices right now. They will be checked again at checkout.");
+        setSyncError("sync");
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,7 +59,7 @@ export function BagDrawer() {
         <div className="fixed inset-0 z-[70]">
           <motion.button
             type="button"
-            aria-label="Close bag"
+            aria-label={t("bag.close")}
             className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -68,7 +71,7 @@ export function BagDrawer() {
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label="Your bag"
+            aria-label={t("bag.title")}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -77,20 +80,20 @@ export function BagDrawer() {
           >
             <header className="flex items-end justify-between border-b border-ink/10 px-6 pb-5 pt-6">
               <div>
-                <p className="eyebrow text-ink/50">Your bag</p>
-                <h2 className="display mt-1 text-5xl">{count} {count === 1 ? "drink" : "items"}</h2>
+                <p className="eyebrow text-ink/50"><T k="bag.title" /></p>
+                <h2 className="display mt-1 text-5xl">{count} <T k={count === 1 ? "bag.drink" : "bag.items"} /></h2>
               </div>
-              <button type="button" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5" aria-label="Close bag">
+              <button type="button" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5" aria-label={t("bag.close")}>
                 <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
               </button>
             </header>
 
             {lines.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-10 text-center">
-                <div className="display text-[7rem] leading-none text-forest-600/15">EMPTY</div>
-                <p className="serif-accent -mt-6 text-3xl">Your next universe awaits.</p>
-                <p className="mt-3 text-sm text-ink/60">Pick a drink, make it yours and it will wait for you here.</p>
-                <Link href="/menu" onClick={() => setOpen(false)} className="btn btn-dark mt-8">Browse the menu</Link>
+                <div className="display text-[7rem] leading-none text-forest-600/15"><T k="bag.empty" /></div>
+                <p className="serif-accent -mt-6 text-3xl"><T k="bag.emptyTitle" /></p>
+                <p className="mt-3 text-sm text-ink/60"><T k="bag.emptyBody" /></p>
+                <Link href="/menu" onClick={() => setOpen(false)} className="btn btn-dark mt-8"><T k="bag.browse" /></Link>
               </div>
             ) : (
               <>
@@ -112,21 +115,21 @@ export function BagDrawer() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <Link href={`/drinks/${l.slug}`} onClick={() => setOpen(false)} className="display block truncate text-2xl hover:underline">{l.name}</Link>
-                              {l.subtitle && <p className="text-xs text-ink/50">{l.subtitle}</p>}
+                              {l.subtitle && <p className="text-xs text-ink/50"><Tx>{l.subtitle}</Tx></p>}
                             </div>
                             <p className="shrink-0 text-sm font-bold tabular-nums">{money(l.unitPrice * l.quantity)}</p>
                           </div>
                           {l.optionLabels.length > 0 && (
-                            <p className="mt-1.5 line-clamp-2 text-[0.75rem] leading-snug text-ink/60">{l.optionLabels.join(" · ")}</p>
+                            <p className="mt-1.5 line-clamp-2 text-[0.75rem] leading-snug text-ink/60">{l.optionLabels.map(tx).join(" · ")}</p>
                           )}
                           {l.invalid && <p className="mt-1.5 text-xs font-semibold text-red-700" role="alert">{l.invalid}</p>}
                           <div className="mt-auto flex items-center justify-between pt-2">
                             <div className="flex items-center rounded-full ring-1 ring-ink/15">
-                              <button type="button" className="grid h-8 w-8 place-items-center text-lg" onClick={() => setQuantity(l.key, l.quantity - 1)} aria-label={`Decrease ${l.name}`}>−</button>
+                              <button type="button" className="grid h-8 w-8 place-items-center text-lg" onClick={() => setQuantity(l.key, l.quantity - 1)} aria-label={t("bag.decrease", { name: l.name })}>−</button>
                               <span className="w-7 text-center text-sm font-bold tabular-nums" aria-live="polite">{l.quantity}</span>
-                              <button type="button" className="grid h-8 w-8 place-items-center text-lg" onClick={() => setQuantity(l.key, l.quantity + 1)} aria-label={`Increase ${l.name}`} disabled={l.quantity >= 50}>+</button>
+                              <button type="button" className="grid h-8 w-8 place-items-center text-lg" onClick={() => setQuantity(l.key, l.quantity + 1)} aria-label={t("bag.increase", { name: l.name })} disabled={l.quantity >= 50}>+</button>
                             </div>
-                            <button type="button" onClick={() => remove(l.key)} className="text-xs font-semibold uppercase tracking-wider text-ink/50 hover:text-ink">Remove</button>
+                            <button type="button" onClick={() => remove(l.key)} className="text-xs font-semibold uppercase tracking-wider text-ink/50 hover:text-ink"><T k="bag.remove" /></button>
                           </div>
                         </div>
                       </motion.li>
@@ -134,21 +137,30 @@ export function BagDrawer() {
                   </AnimatePresence>
                 </ul>
                 <footer className="border-t border-ink/10 px-6 pb-6 pt-5">
-                  {syncError && <p className="mb-3 text-xs text-ink/60">{syncError}</p>}
+                  {syncError && <p className="mb-3 text-xs text-ink/60"><T k="bag.syncError" /></p>}
                   <div className="flex items-baseline justify-between">
-                    <span className="eyebrow text-ink/60">Subtotal {syncing && <span className="ml-1 normal-case tracking-normal">· updating…</span>}</span>
+                    <span className="eyebrow text-ink/60"><T k="bag.subtotal" /> {syncing && <span className="ml-1 normal-case tracking-normal">· <T k="bag.updating" /></span>}</span>
                     <span className="display text-4xl tabular-nums">{money(subtotal)}</span>
                   </div>
-                  <p className="mt-1 text-xs text-ink/50">Final prices are confirmed by our system at checkout. No online payment needed.</p>
+                  <p className="mt-1 text-xs text-ink/50"><T k="bag.finalPrices" /></p>
                   <Link
                     href="/checkout"
                     onClick={() => setOpen(false)}
                     aria-disabled={hasInvalid}
                     className={`btn btn-dark mt-5 w-full ${hasInvalid ? "pointer-events-none opacity-40" : ""}`}
                   >
-                    Checkout · {money(subtotal)}
+                    <T k="nav.checkout" /> · {money(subtotal)}
                   </Link>
-                  {hasInvalid && <p className="mt-2 text-center text-xs text-red-700">Remove unavailable items to continue.</p>}
+                  {hasInvalid && <p className="mt-2 text-center text-xs text-red-700"><T k="bag.removeInvalid" /></p>}
+                  {/* Keep browsing: on the menu just close the bag, elsewhere go to the menu.
+                      (Reads location at click time: usePathname here would block prerendering.) */}
+                  <Link
+                    href="/menu"
+                    onClick={(e) => { if (window.location.pathname === "/menu") e.preventDefault(); setOpen(false); }}
+                    className="btn mt-2.5 w-full text-ink ring-1 ring-ink/20 hover:ring-ink"
+                  >
+                    <T k="bag.keep" />
+                  </Link>
                 </footer>
               </>
             )}

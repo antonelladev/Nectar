@@ -6,11 +6,27 @@ import { savePaymentMethod, saveSettings } from "@/app/admin/actions/store";
 
 export const metadata: Metadata = { title: "Settings" };
 
-type PM = { id: string; slug: string; name: string; instructions: string | null; active: boolean; sort_order: number };
+type PM = { id: string; slug: string; name: string; instructions: string | null; active: boolean; sort_order: number; kind: "in_person" | "bank_qr"; qr_image_url: string | null; qr_expires_on: string | null };
 
 function PaymentFields({ m }: { m?: PM }) {
   return (
     <div className="grid items-end gap-3 md:grid-cols-[1fr_1fr_2fr_80px_auto_auto]">
+      <div className="grid items-end gap-3 md:col-span-6 md:grid-cols-[1fr_2fr_160px_auto]">
+        <Field label="Type">
+          <select name="kind" defaultValue={m?.kind ?? "in_person"} className={inputCls}>
+            <option value="in_person">Paid in person</option>
+            <option value="bank_qr">Bank QR (paid before we prepare)</option>
+          </select>
+        </Field>
+        <Field label="Bank QR image" hint="Only for Bank QR. The QR from your bank app, as PNG, JPEG or WebP.">
+          <input type="file" name="qr_file" accept="image/webp,image/png,image/jpeg" className="block w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-forest file:px-3 file:py-2 file:text-[0.65rem] file:font-bold file:uppercase file:text-cream" />
+        </Field>
+        <Field label="QR expires on" hint={m?.qr_expires_on && m.qr_expires_on < new Date().toISOString().slice(0, 10) ? "Expired: upload a new QR" : "Hidden at checkout after this day"}>
+          <input type="date" name="qr_expires_on" defaultValue={m?.qr_expires_on ?? ""} className={inputCls} />
+        </Field>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {m?.qr_image_url ? <img src={m.qr_image_url} alt={`${m.name} QR`} className="h-16 w-16 rounded-lg bg-white object-contain ring-1 ring-ink/10" /> : <span />}
+      </div>
       {m && <input type="hidden" name="id" value={m.id} />}
       <Field label="Name"><input name="name" required defaultValue={m?.name} className={inputCls} /></Field>
       <Field label="Slug"><input name="slug" required pattern="[a-z0-9\-]+" defaultValue={m?.slug} className={inputCls} /></Field>
@@ -62,6 +78,7 @@ export default async function SettingsPage() {
             <Field label="Email"><input name="email" type="email" defaultValue={contact.email ?? ""} className={inputCls} /></Field>
             <Field label="Address"><input name="address" defaultValue={contact.address ?? ""} className={inputCls} /></Field>
             <Field label="Hours note" hint="Shown in the footer"><input name="hours_note" defaultValue={contact.hours_note ?? ""} className={inputCls} /></Field>
+            <Field label="Order alerts email" hint="Private. New orders and QR payment alerts go here (falls back to the contact email)."><input name="orders_email" type="email" defaultValue={contact.orders_email ?? ""} className={inputCls} /></Field>
             <Field label="Instagram URL"><input name="instagram" type="url" defaultValue={social.instagram ?? ""} className={inputCls} /></Field>
             <Field label="TikTok URL"><input name="tiktok" type="url" defaultValue={social.tiktok ?? ""} className={inputCls} /></Field>
             <Field label="Facebook URL"><input name="facebook" type="url" defaultValue={social.facebook ?? ""} className={inputCls} /></Field>
@@ -71,7 +88,7 @@ export default async function SettingsPage() {
       </ActionForm>
 
       <Card title="Payment methods" className="mt-8">
-        <p className="mb-4 text-sm text-ink/60">These are paid in person. NECTAR does not charge cards online, and the checkout says so clearly.</p>
+        <p className="mb-4 text-sm text-ink/60">Paid in person methods are settled at pickup. Bank QR methods show your QR with the exact amount after the order is placed; the order stays on hold until you mark the payment as received.</p>
         <ul className="divide-y divide-ink/5">
           {(methods ?? []).map((m) => <li key={m.id} className="py-3"><ActionForm action={savePaymentMethod}><PaymentFields m={m} /></ActionForm></li>)}
           <li className="py-3"><ActionForm action={savePaymentMethod} resetOnSuccess><PaymentFields /></ActionForm></li>

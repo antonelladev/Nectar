@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Thank you", robots: { index: false, 
 
 export default function OrderPage(props: PageProps<"/order/[number]">) {
   return (
-    <Suspense fallback={<div className="min-h-[100svh] bg-forest" aria-busy="true" />}>
+    <Suspense fallback={<div className="min-h-[100svh] bg-ivory" aria-busy="true" />}>
       <OrderContent {...props} />
     </Suspense>
   );
@@ -25,5 +25,5 @@ async function OrderContent({ params, searchParams }: PageProps<"/order/[number]
     getSettings(),
   ]);
   if (error || !data) notFound();
-  return <ThankYou order={data as PublicOrder} timezone={settings.timezone} locale={settings.locale} />;
+  return <ThankYou order={data as PublicOrder} token={token.data} timezone={settings.timezone} locale={settings.locale} />;
 }

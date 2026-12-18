@@ -127,7 +127,7 @@ const SettingsForm = z.object({
   pickup_enabled: z.boolean(), delivery_enabled: z.boolean(), ordering_open: z.boolean(),
   delivery_fee: z.coerce.number().min(0).max(1000), delivery_min_order: z.coerce.number().min(0).max(10000),
   delivery_notes: z.string().max(300).optional(),
-  phone: z.string().max(40).optional(), email: z.string().max(120).optional(), address: z.string().max(200).optional(), hours_note: z.string().max(120).optional(), facebook: z.string().max(200).optional(),
+  phone: z.string().max(40).optional(), email: z.string().max(120).optional(), address: z.string().max(200).optional(), hours_note: z.string().max(120).optional(), orders_email: z.email("Order alerts email is not valid.").max(120).optional(), facebook: z.string().max(200).optional(),
   instagram: z.string().max(200).optional(), tiktok: z.string().max(200).optional(),
 });
 
@@ -137,7 +137,7 @@ export async function saveSettings(_prev: ActionResult, fd: FormData): Promise<A
     brand_name: fd.get("brand_name"), tagline: fd.get("tagline") ?? "", currency: fd.get("currency"), locale: fd.get("locale"), timezone: fd.get("timezone"),
     pickup_enabled: fd.get("pickup_enabled") === "on", delivery_enabled: fd.get("delivery_enabled") === "on", ordering_open: fd.get("ordering_open") === "on",
     delivery_fee: fd.get("delivery_fee") || 0, delivery_min_order: fd.get("delivery_min_order") || 0, delivery_notes: opt(fd.get("delivery_notes")),
-    phone: opt(fd.get("phone")), email: opt(fd.get("email")), address: opt(fd.get("address")), hours_note: opt(fd.get("hours_note")), facebook: opt(fd.get("facebook")), instagram: opt(fd.get("instagram")), tiktok: opt(fd.get("tiktok")),
+    phone: opt(fd.get("phone")), email: opt(fd.get("email")), address: opt(fd.get("address")), hours_note: opt(fd.get("hours_note")), orders_email: opt(fd.get("orders_email")), facebook: opt(fd.get("facebook")), instagram: opt(fd.get("instagram")), tiktok: opt(fd.get("tiktok")),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const s = parsed.data;
@@ -146,7 +146,7 @@ export async function saveSettings(_prev: ActionResult, fd: FormData): Promise<A
     brand_name: s.brand_name, tagline: s.tagline, currency: s.currency, locale: s.locale, timezone: s.timezone,
     pickup_enabled: s.pickup_enabled, delivery_enabled: s.delivery_enabled, ordering_open: s.ordering_open,
     delivery_fee: s.delivery_fee, delivery_min_order: s.delivery_min_order, delivery_notes: s.delivery_notes ?? null,
-    contact: { phone: s.phone ?? null, email: s.email ?? null, address: s.address ?? null, hours_note: s.hours_note ?? null },
+    contact: { phone: s.phone ?? null, email: s.email ?? null, address: s.address ?? null, hours_note: s.hours_note ?? null, orders_email: s.orders_email ?? null },
     social: { instagram: s.instagram ?? null, tiktok: s.tiktok ?? null, facebook: s.facebook ?? null },
   }).eq("id", true);
   if (error) return { ok: false, message: error.message };
@@ -157,6 +157,8 @@ export async function saveSettings(_prev: ActionResult, fd: FormData): Promise<A
 const PaymentForm = z.object({
   id: z.uuid().optional(), name: z.string().trim().min(2).max(40), slug: z.string().regex(/^[a-z0-9-]+$/).max(40),
   instructions: z.string().max(300).optional(), active: z.boolean(), sort_order: z.coerce.number().int().min(0).max(999),
+  kind: z.enum(["in_person", "bank_qr"]),
+  qr_expires_on: z.iso.date().nullable(),
 });
 
 export async function savePaymentMethod(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -164,10 +166,19 @@ export async function savePaymentMethod(_prev: ActionResult, fd: FormData): Prom
   const parsed = PaymentForm.safeParse({
     id: opt(fd.get("id")), name: fd.get("name"), slug: fd.get("slug"), instructions: opt(fd.get("instructions")),
     active: fd.get("active") === "on", sort_order: fd.get("sort_order") || 0,
+    kind: opt(fd.get("kind")) ?? "in_person", qr_expires_on: opt(fd.get("qr_expires_on")) ?? null,
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const { id, ...row } = parsed.data;
-  const values = { ...row, instructions: row.instructions ?? null };
+  const values: Record<string, unknown> = { ...row, instructions: row.instructions ?? null };
+  try {
+    const qr = await uploadMedia(db, fd.get("qr_file") as File | null, "payments", `qr-${row.slug}`);
+    if (qr) values.qr_image_url = qr;
+  } catch (e) { return { ok: false, message: (e as Error).message }; }
+  if (row.kind === "bank_qr" && !values.qr_image_url) {
+    const { data: existing } = id ? await db.from("payment_methods").select("qr_image_url").eq("id", id).single() : { data: null };
+    if (!existing?.qr_image_url) return { ok: false, message: "Upload your bank QR image for a QR payment method." };
+  }
   const { error } = id ? await db.from("payment_methods").update(values).eq("id", id) : await db.from("payment_methods").insert(values);
   if (error) return { ok: false, message: error.code === "23505" ? "That slug is already in use." : error.message };
   updateTag(SETTINGS_TAG);

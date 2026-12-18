@@ -6,12 +6,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { Logo } from "@/components/brand/Logo";
 import { cartCount, useCart } from "@/lib/cart/store";
 import { useHydrated } from "@/lib/hooks/useHydrated";
+import { T } from "@/components/i18n/T";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { useT } from "@/lib/i18n/client";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-const LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/#explorer", label: "Our Drinks" },
-  { href: "/menu", label: "Menu" },
-  { href: "/story", label: "Our Story" },
+const LINKS: { href: string; label: MessageKey }[] = [
+  { href: "/", label: "nav.home" },
+  { href: "/#explorer", label: "nav.drinks" },
+  { href: "/menu", label: "nav.menu" },
+  { href: "/story", label: "nav.story" },
+  { href: "/cuenta", label: "nav.account" },
 ];
 
 export function Navbar() {
@@ -21,6 +26,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   const count = mounted ? cartCount(lines) : 0;
+  const { t } = useT();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -35,11 +41,10 @@ export function Navbar() {
       data-scrolled={scrolled}
     >
       <div
-        className={`absolute inset-0 -z-10 transition-opacity duration-500 ${scrolled ? "opacity-100" : "opacity-0"}`}
-        style={{ background: "color-mix(in oklab, var(--nav-bg, #f5f0e3) 72%, transparent)", backdropFilter: "blur(16px) saturate(1.4)" }}
+        className={`nav-surface absolute inset-0 -z-10 transition-opacity duration-500 ${scrolled ? "opacity-100" : "opacity-0"}`}
       />
-      <nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 md:h-20 md:px-10" aria-label="Main">
-        <Link href="/" className="text-[1.7rem] md:text-[2rem]" aria-label="NECTAR home">
+      <nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 md:h-20 md:px-10" aria-label={t("nav.main")}>
+        <Link href="/" className="text-[1.7rem] md:text-[2rem]" aria-label={t("nav.logo")}>
           <Logo />
         </Link>
 
@@ -48,11 +53,12 @@ export function Navbar() {
         </Suspense>
 
         <div className="flex items-center gap-2 md:gap-3">
+          <LanguageSwitch />
           <button
             type="button"
             onClick={() => setOpen(true)}
             className="relative grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-current/10"
-            aria-label={`Open bag, ${count} item${count === 1 ? "" : "s"}`}
+            aria-label={t(count === 1 ? "nav.bagOne" : "nav.bagMany", { n: count })}
           >
             <BagIcon />
             <AnimatePresence>
@@ -73,7 +79,7 @@ export function Navbar() {
             href="/menu"
             className="hidden h-11 items-center rounded-full bg-[var(--nav-fg,#141210)] px-5 text-[0.75rem] font-bold uppercase tracking-[0.18em] text-[var(--nav-bg,#f5f0e3)] transition-transform duration-300 hover:-translate-y-0.5 sm:inline-flex"
           >
-            Order now
+            <T k="nav.order" />
           </Link>
           <button
             type="button"
@@ -81,7 +87,7 @@ export function Navbar() {
             onClick={() => setMenu((m) => !m)}
             aria-expanded={menu}
             aria-controls="mobile-menu"
-            aria-label={menu ? "Close menu" : "Open menu"}
+            aria-label={t(menu ? "nav.closeMenu" : "nav.openMenu")}
           >
             <span className="relative block h-3 w-6">
               <span className={`absolute left-0 top-0 h-[2px] w-full bg-current transition-transform duration-300 ${menu ? "translate-y-[5px] rotate-45" : ""}`} />
@@ -99,16 +105,19 @@ export function Navbar() {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 -z-10 flex flex-col justify-end bg-forest px-6 pb-12 pt-24 text-cream lg:hidden"
+            className="fixed inset-0 -z-10 flex flex-col justify-end bg-sage px-6 pb-12 pt-24 text-ink lg:hidden"
           >
             <ul className="space-y-1">
-              {[...LINKS, { href: "/checkout", label: "Checkout" }].map((l, i) => (
+              {[...LINKS, { href: "/checkout", label: "nav.checkout" as MessageKey }].map((l, i) => (
                 <motion.li key={l.href} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.12 + i * 0.05, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
-                  <Link href={l.href} onClick={() => setMenu(false)} className="display block text-[16vw] leading-[0.95]">{l.label}</Link>
+                  <Link href={l.href} onClick={() => setMenu(false)} className="display block text-[16vw] leading-[0.95]"><T k={l.label} /></Link>
                 </motion.li>
               ))}
             </ul>
-            <p className="eyebrow mt-10 text-cream/60">Every sip, a new experience.</p>
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+              <p className="eyebrow text-ink/60"><T k="brand.tagline" /></p>
+              <LanguageSwitch size="lg" />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -137,7 +146,7 @@ function DesktopLinks({ pathname }: { pathname: string | null }) {
         return (
           <li key={l.href}>
             <Link href={l.href} className="group relative py-2 text-[0.78rem] font-semibold uppercase tracking-[0.2em]" aria-current={active ? "page" : undefined}>
-              {l.label}
+              <T k={l.label} />
               <span className={`absolute -bottom-0.5 left-0 h-[1.5px] w-full origin-left bg-current transition-transform duration-500 ease-[var(--ease-expo)] ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
             </Link>
           </li>

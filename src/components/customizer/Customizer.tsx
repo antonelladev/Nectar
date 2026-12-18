@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Option, OptionGroup, Product } from "@/lib/catalog/types";
 import { themeStyle } from "@/lib/catalog/theme";
@@ -9,6 +9,8 @@ import { lineFromSelection } from "@/lib/cart/fromProduct";
 import { useCart } from "@/lib/cart/store";
 import { useMoney } from "@/components/site/StoreProvider";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { T, Tx } from "@/components/i18n/T";
+import { useT } from "@/lib/i18n/client";
 
 /** Positions (in % of the preview) where add-on ingredients orbit the cup. */
 const ORBIT = [
@@ -23,6 +25,7 @@ export function Customizer({ product }: { product: Product }) {
   const add = useCart((s) => s.add);
   const money = useMoney();
   const reduced = useReducedMotion();
+  const { t, tx } = useT();
   const c = product.theme.colors;
 
   const price = unitPrice(product, sel);
@@ -33,7 +36,7 @@ export function Customizer({ product }: { product: Product }) {
   const milk = chosen.find((o) => o.layerKind === "milk");
 
   // Visual add-ons: every chosen option with a transparent layer image becomes orbiting ingredients.
-  const addOns = useMemo(() => {
+  const addOns = (() => {
     const out: { key: string; src: string; label: string; slot: number }[] = [];
     let slot = 0;
     for (const o of chosen) {
@@ -42,7 +45,7 @@ export function Customizer({ product }: { product: Product }) {
       for (let i = 0; i < count; i++) out.push({ key: `${o.id}-${i}`, src: o.layerImage, label: o.name, slot: slot++ % ORBIT.length });
     }
     return out;
-  }, [chosen]);
+  })();
 
   const toggle = (g: OptionGroup, o: Option) => {
     setAdded(false);
@@ -71,19 +74,21 @@ export function Customizer({ product }: { product: Product }) {
               {product.theme.word}
             </div>
 
+            {/* Spotlight on the cup: lifts the preview from the page and gives it depth. */}
+            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[30%] h-[62%] w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-3xl" style={{ background: `radial-gradient(closest-side, ${c.accent}55, transparent)` }} />
             {product.image ? (
               <motion.div
-                className="absolute bottom-[6%] left-1/2 aspect-[895/1120] h-[82%] origin-bottom"
+                className="absolute bottom-[5%] left-1/2 aspect-[895/1120] h-[88%] origin-bottom"
                 style={{ x: "-50%" }}
                 animate={{ scale: scale * 0.92 }}
                 transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 16 }}
               >
                 <div className="absolute -bottom-[1%] left-1/2 h-[5%] w-[48%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-xl" />
-                <Image src={product.image} alt={`${product.name}, customised`} fill priority sizes="(max-width: 1024px) 80vw, 40vw" className="object-contain drop-shadow-[0_40px_50px_rgba(0,0,0,0.35)]" />
+                <Image src={product.image} alt={t("custom.alt", { name: product.name })} fill priority sizes="(max-width: 1024px) 80vw, 40vw" className="object-contain drop-shadow-[0_40px_50px_rgba(0,0,0,0.35)]" />
               </motion.div>
             ) : (
               <div className="absolute inset-0 grid place-items-center px-10 text-center">
-                <p className="serif-accent text-3xl">Photography for this drink is on its way.</p>
+                <p className="serif-accent text-3xl"><T k="custom.noPhoto" /></p>
               </div>
             )}
 
@@ -104,29 +109,29 @@ export function Customizer({ product }: { product: Product }) {
               ))}
             </AnimatePresence>
 
-            <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center gap-2 md:inset-x-6 md:bottom-6">
-              {sizeOpt && <Badge>{sizeOpt.name}</Badge>}
-              {milk && <Badge>{milk.name}</Badge>}
-              {sweetness && <SweetMeter level={Number(sweetness.meta.level ?? 2)} label={sweetness.name} />}
+            <div className="absolute inset-x-3 bottom-3 flex flex-nowrap items-center gap-1.5 overflow-hidden md:inset-x-6 md:bottom-6 md:flex-wrap md:gap-2">
+              {sizeOpt && <Badge><Tx>{sizeOpt.name}</Tx></Badge>}
+              {milk && <Badge><Tx>{milk.name}</Tx></Badge>}
+              {sweetness && <SweetMeter level={Number(sweetness.meta.level ?? 2)} label={tx(sweetness.name)} />}
             </div>
           </div>
         </div>
 
         {/* CONTROLS */}
         <div className="pt-2 lg:pt-10">
-          <p className="eyebrow opacity-75">{product.subtitle}</p>
+          <p className="eyebrow opacity-75"><Tx>{product.subtitle}</Tx></p>
           <h1 id="product-title" className="display mt-3 text-[clamp(3.6rem,8vw,7.5rem)]">{product.name}</h1>
-          {product.headline && <p className="serif-accent mt-2 text-[clamp(1.6rem,3vw,2.4rem)] leading-tight">{product.headline.charAt(0) + product.headline.slice(1).toLowerCase()}</p>}
-          <p className="mt-5 max-w-xl leading-relaxed opacity-80">{product.longDescription ?? product.description}</p>
-          {!product.available && <p className="mt-5 inline-block rounded-full bg-black/25 px-4 py-2 text-sm font-semibold">Not available to order right now.</p>}
+          {product.headline && <p className="serif-accent mt-2 text-[clamp(1.6rem,3vw,2.4rem)] leading-tight"><Tx map={(h) => h.charAt(0) + h.slice(1).toLowerCase()}>{product.headline}</Tx></p>}
+          <p className="mt-5 max-w-xl leading-relaxed opacity-80"><Tx>{product.longDescription ?? product.description}</Tx></p>
+          {!product.available && <p className="mt-5 inline-block rounded-full bg-black/25 px-4 py-2 text-sm font-semibold"><T k="custom.unavailable" /></p>}
 
           <div className="mt-10 space-y-9">
             {product.groups.map((g) => (
               <fieldset key={g.id}>
                 <legend className="flex w-full items-baseline justify-between">
-                  <span className="eyebrow">{g.name}</span>
+                  <span className="eyebrow"><Tx>{g.name}</Tx></span>
                   <span className="text-xs opacity-60">
-                    {g.selection === "single" ? (g.required ? "Choose one" : "Optional") : g.maxSelect ? `Up to ${g.maxSelect}` : "Choose any"}
+                    {g.selection === "single" ? <T k={g.required ? "custom.chooseOne" : "custom.optional"} /> : g.maxSelect ? <T k="custom.upTo" vars={{ n: g.maxSelect }} /> : <T k="custom.chooseAny" />}
                   </span>
                 </legend>
                 <div className={`mt-3 grid gap-2 ${g.slug === "size" ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-3"}`}>
@@ -147,9 +152,9 @@ export function Customizer({ product }: { product: Product }) {
                           <img src={o.layerImage} alt="" className="h-8 w-8 shrink-0 object-contain" />
                         )}
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold leading-tight">{o.name}</span>
+                          <span className="block text-sm font-semibold leading-tight"><Tx>{o.name}</Tx></span>
                           <span className="block text-xs opacity-70">
-                            {!o.available ? "Unavailable" : o.priceDelta === 0 ? "Included" : `${o.priceDelta > 0 ? "+" : "−"}${money(Math.abs(o.priceDelta))}`}
+                            {!o.available ? <T k="custom.optUnavailable" /> : o.priceDelta === 0 ? <T k="custom.included" /> : `${o.priceDelta > 0 ? "+" : "−"}${money(Math.abs(o.priceDelta))}`}
                           </span>
                         </span>
                       </button>
@@ -160,19 +165,19 @@ export function Customizer({ product }: { product: Product }) {
             ))}
           </div>
 
-          <div className="sticky bottom-3 z-10 mt-12 rounded-[1.75rem] p-4 shadow-2xl md:p-5" style={{ background: c.surface }}>
+          <div className="z-10 mt-10 rounded-[1.75rem] p-4 shadow-2xl md:sticky md:bottom-3 md:mt-12 md:p-5" style={{ background: c.surface }}>
             <div className="flex items-center gap-3">
               <div className="flex items-center rounded-full ring-1 ring-[var(--u-text)]/30">
-                <button type="button" className="grid h-12 w-11 place-items-center text-xl" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">−</button>
+                <button type="button" className="grid h-12 w-11 place-items-center text-xl" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t("custom.less")}>−</button>
                 <span className="w-6 text-center font-bold tabular-nums" aria-live="polite">{qty}</span>
-                <button type="button" className="grid h-12 w-11 place-items-center text-xl" onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label="Increase quantity">+</button>
+                <button type="button" className="grid h-12 w-11 place-items-center text-xl" onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label={t("custom.more")}>+</button>
               </div>
               <button type="button" onClick={onAdd} disabled={!product.available || !product.image} className="btn btn-solid h-12 flex-1">
-                {added ? "Added — add another" : "Add to bag"} · {money(price * qty)}
+                <T k={added ? "custom.added" : "product.add"} /> · {money(price * qty)}
               </button>
             </div>
             <p className="mt-2.5 px-1 text-xs opacity-65" aria-live="polite">
-              {money(product.basePrice)} base{chosen.filter((o) => o.priceDelta !== 0).map((o) => ` ${o.priceDelta > 0 ? "+" : "−"} ${o.name} ${money(Math.abs(o.priceDelta))}`).join("")}
+              {money(product.basePrice)} <T k="custom.base" />{chosen.filter((o) => o.priceDelta !== 0).map((o) => ` ${o.priceDelta > 0 ? "+" : "−"} ${tx(o.name)} ${money(Math.abs(o.priceDelta))}`).join("")}
             </p>
           </div>
         </div>
@@ -186,9 +191,10 @@ function Badge({ children }: { children: React.ReactNode }) {
 }
 
 function SweetMeter({ level, label }: { level: number; label: string }) {
+  const { t } = useT();
   return (
-    <span className="glass flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.14em]" aria-label={`Sweetness: ${label}`}>
-      Sweet
+    <span className="glass flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.14em]" aria-label={t("custom.sweetness", { label })}>
+      <T k="custom.sweet" />
       <span className="flex gap-0.5" aria-hidden="true">
         {[1, 2, 3].map((i) => <span key={i} className={`h-2 w-2 rounded-full ${i <= level ? "bg-current" : "bg-current/25"}`} />)}
       </span>
