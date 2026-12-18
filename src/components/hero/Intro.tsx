@@ -9,10 +9,6 @@ const PARTICLES = [
   "/assets/particles/tea-leaf.webp",
   "/assets/particles/matcha-powder.webp",
   "/assets/particles/ice-cube.webp",
-  "/assets/particles/mango-slice.webp",
-  "/assets/particles/strawberry.webp",
-  "/assets/particles/blueberry.webp",
-  "/assets/particles/lavender.webp",
   "/assets/particles/milk-splash.webp",
 ];
 
@@ -101,8 +97,8 @@ export function Intro({ tagline }: { tagline: string }) {
       {/* 4. Logo and tagline */}
       <div data-i-content className="relative flex flex-col items-center">
         <div className="flex items-center gap-[0.22em] text-[clamp(3.75rem,12vw,10rem)] leading-none">
-          <span data-i-drop className="inline-block text-[#e3a72f] opacity-0 drop-shadow-[0_8px_18px_rgb(29_33_24/0.35)]"><Drop className="h-[0.9em] w-auto" /></span>
-          <span className="display flex overflow-hidden tracking-[0.05em]">
+          <span data-i-drop className="inline-block text-[#f2c95c] opacity-0 drop-shadow-[0_8px_18px_rgb(29_33_24/0.35)]"><Drop className="h-[0.9em] w-auto" /></span>
+          <span className="display flex overflow-hidden tracking-[0.05em] text-[#3d5624]">
             {"NECTAR".split("").map((c) => <span key={c} data-i-letter className="inline-block">{c}</span>)}
           </span>
         </div>
