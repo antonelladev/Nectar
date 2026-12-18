@@ -3,6 +3,7 @@ import { Drop, Logo } from "@/components/brand/Logo";
 import { cacheLife, cacheTag } from "next/cache";
 import { CONTENT_TAG, SETTINGS_TAG, getContent, getSettings } from "@/lib/catalog/queries";
 import { T, Tx } from "@/components/i18n/T";
+import { Copyright } from "@/components/site/Copyright";
 
 export async function Footer() {
   "use cache";
@@ -55,7 +56,7 @@ export async function Footer() {
         </div>
       </div>
       <div className="mx-auto flex max-w-[1600px] flex-col gap-2 border-t border-ink/10 px-6 py-6 text-xs text-ink/45 md:flex-row md:justify-between md:px-10">
-        <p>© {new Date().getFullYear()} {settings.brandName}. <T k="footer.rights" /></p>
+        <Copyright brand={settings.brandName} />
         <p className="eyebrow !text-[0.62rem]"><T k="brand.tagline" /></p>
       </div>
     </footer>
