@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { ActionForm, Submit } from "@/components/admin/ActionForm";
-import { ButtonLink, Card, PageHeader, StatusPill } from "@/components/admin/ui";
+import { ButtonLink, Card, PageHeader, PaymentPill, StatusPill } from "@/components/admin/ui";
 import { requirePage } from "@/lib/admin/auth";
 import { getSettings } from "@/lib/catalog/queries";
 import { formatMoney } from "@/lib/pricing";
-import { setOrderStatus } from "@/app/admin/actions/orders";
+import { setOrderStatus, setPaymentStatus } from "@/app/admin/actions/orders";
 
 const FLOW: Record<string, { next: string; label: string } | null> = {
   pending: { next: "confirmed", label: "Confirm order" },
@@ -55,6 +55,29 @@ export default async function OrderDetail({ params }: PageProps<"/admin/orders/[
           {o.notes && <Card title="Customer notes"><p className="whitespace-pre-wrap text-sm">{o.notes}</p></Card>}
         </div>
         <div className="space-y-5">
+          {o.payment_kind === "bank_qr" && (
+            <Card title="QR payment" actions={<PaymentPill status={o.payment_status} />}>
+              {o.payment_status === "paid" ? (
+                <>
+                  <p className="text-sm">Received {o.paid_at ? fmt.format(new Date(o.paid_at)) : ""}. Amount: <strong>{money(o.total)}</strong>.</p>
+                  {o.status === "pending" && (
+                    <ActionForm action={setPaymentStatus} className="mt-3"><input type="hidden" name="id" value={o.id} /><input type="hidden" name="payment" value="awaiting" /><Submit variant="ghost">Undo: not received</Submit></ActionForm>
+                  )}
+                </>
+              ) : o.status === "cancelled" ? <p className="text-sm text-ink/55">Order cancelled before the payment was confirmed.</p> : (
+                <>
+                  <p className="text-sm">
+                    {o.payment_status === "reported"
+                      ? <>The customer says they paid{o.payment_reported_at ? ` (${fmt.format(new Date(o.payment_reported_at))})` : ""}. </>
+                      : <>The customer has not reported a payment yet. </>}
+                    Check your bank app for <strong>{money(o.total)}</strong> with the note <strong>{o.number}</strong>.
+                  </p>
+                  <ActionForm action={setPaymentStatus} className="mt-3"><input type="hidden" name="id" value={o.id} /><input type="hidden" name="payment" value="paid" /><Submit>Payment received</Submit></ActionForm>
+                  <p className="mt-2 text-xs text-ink/50">The order cannot be confirmed until the payment is marked as received.</p>
+                </>
+              )}
+            </Card>
+          )}
           <Card title="Status" actions={<StatusPill status={o.status} />}>
             {step ? (
               <div className="flex flex-wrap gap-2">

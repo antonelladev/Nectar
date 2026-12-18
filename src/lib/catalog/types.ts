@@ -71,7 +71,7 @@ export type StoreSettings = {
   currency: string;
   locale: string;
   timezone: string;
-  contact: { email?: string; phone?: string; address?: string; hours_note?: string };
+  contact: { email?: string; phone?: string; address?: string; hours_note?: string; orders_email?: string };
   social: { instagram?: string; tiktok?: string; facebook?: string };
   pickupEnabled: boolean;
   deliveryEnabled: boolean;
@@ -81,5 +81,6 @@ export type StoreSettings = {
   orderingOpen: boolean;
 };
 
-export type PaymentMethod = { id: string; slug: string; name: string; instructions: string | null };
+export type PaymentKind = "in_person" | "bank_qr";
+export type PaymentMethod = { id: string; slug: string; name: string; instructions: string | null; kind: PaymentKind; qr_expires_on: string | null };
 export type Promotion = { id: string; title: string; body: string | null; ctaLabel: string | null; ctaHref: string | null; image: string | null };
