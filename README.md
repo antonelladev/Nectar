@@ -26,6 +26,10 @@
 
 <img src="docs/screenshots/hero.webp" alt="Hero de NECTAR con el universo Matcha Ritual" width="100%" />
 
+<img width="1600" height="795" alt="Screenshot" src="https://github.com/user-attachments/assets/8414ec6d-1c5d-41be-8bb6-31efdb226e98" />
+
+<img width="2618" height="1292" alt="Screenshot2" src="https://github.com/user-attachments/assets/da9bf55e-9d8c-4cda-b76c-9e988d8bc81b" />
+
 </div>
 
 ---
