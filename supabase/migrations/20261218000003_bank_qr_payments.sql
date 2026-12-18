@@ -99,3 +99,5 @@ returns jsonb language sql stable security definer set search_path = public as $
   from public.orders o left join public.payment_methods pm on pm.id = o.payment_method_id
   where o.number = p_number and o.public_token = p_token;
 $$;
+
+revoke execute on function public.set_order_payment(), public.guard_order_payment() from public, anon, authenticated;

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { reportPayment } from "@/app/actions/order";
 
@@ -16,9 +16,18 @@ type Props = {
 /** Bank QR payment: shows the store's QR and the exact amount, then lets the customer say they paid. */
 export function QrPayment({ number, token, status: initial, qr, total, methodName, instructions }: Props) {
   const router = useRouter();
-  const [status, setStatus] = useState(initial);
+  const [local, setStatus] = useState<Props["status"] | null>(null);
+  // The server's status wins once staff mark it paid; otherwise show what the customer just reported.
+  const status = initial === "paid" ? "paid" : (local ?? initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+
+  // While we wait for the store to confirm, refresh every 15 s so the customer sees "Payment received" without reloading.
+  useEffect(() => {
+    if (status !== "reported") return;
+    const t = setInterval(() => { if (document.visibilityState === "visible") router.refresh(); }, 15000);
+    return () => clearInterval(t);
+  }, [status, router]);
 
   const report = () => {
     setError(null);
@@ -66,7 +75,7 @@ export function QrPayment({ number, token, status: initial, qr, total, methodNam
           <p className="mt-3 text-xs text-ink/50">Your order is confirmed once we see the payment in our bank.</p>
         </>
       ) : (
-        <p className="mt-2 text-sm text-ink/70">Thanks! We are checking that {total} arrived. We will confirm your order as soon as we see it in our bank.</p>
+        <p className="mt-2 text-sm text-ink/70">Thanks! We are checking that {total} arrived. We will confirm your order as soon as we see it in our bank. You can close this page: your order is saved, and this page updates by itself.</p>
       )}
     </div>
   );

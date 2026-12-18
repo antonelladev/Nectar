@@ -22,7 +22,7 @@ async function Account() {
   const { data: auth } = await db.auth.getUser();
   if (!auth.user) redirect("/cuenta/entrar");
   const [{ data: orders }, settings] = await Promise.all([
-    db.from("orders").select("number, status, total, currency, scheduled_for, fulfillment, created_at, order_items(product_name, quantity)").order("created_at", { ascending: false }).limit(30),
+    db.from("orders").select("number, status, payment_status, total, currency, scheduled_for, fulfillment, created_at, order_items(product_name, quantity)").order("created_at", { ascending: false }).limit(30),
     getSettings(),
   ]);
   const name = (auth.user.user_metadata?.full_name as string | undefined) ?? auth.user.email ?? "there";
@@ -45,7 +45,7 @@ async function Account() {
               <li key={o.number} className="py-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-bold">{o.number}</span>
-                  <span className="text-sm font-semibold uppercase tracking-wider text-forest-600">{o.status}</span>
+                  <span className="text-sm font-semibold uppercase tracking-wider text-forest-600">{o.status}{o.payment_status === "awaiting" ? " · QR unpaid" : o.payment_status === "reported" ? " · checking payment" : o.payment_status === "paid" ? " · paid" : ""}</span>
                 </div>
                 <p className="mt-1 text-sm text-ink/65">
                   {(o.order_items as { product_name: string; quantity: number }[]).map((i) => `${i.quantity}× ${i.product_name}`).join(" · ")}
