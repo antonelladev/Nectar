@@ -1,0 +1,10 @@
+// AWS Amplify Gen 3 build settings for NECTAR (Next.js SSR).
+// Environment variables live in Amplify (aws amplifygen3 var set), never in this file.
+{
+  "name": "nectar",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  }
+}
