@@ -42,6 +42,7 @@
 - [Despliegue](#despliegue)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Documentación](#documentación)
+- [Derechos de autor](#derechos-de-autor)
 
 ---
 
@@ -118,24 +119,26 @@ Detrás de la parte visual hay un comercio completo: catálogo en Postgres, prec
 
 ## Capturas
 
-### Apertura y universos
+Tomadas del sitio en vivo, [nectar.antonella.cloud](https://nectar.antonella.cloud), en diciembre de 2026.
+
+### Inicio y bebidas
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/intro.webp" alt="Apertura animada" /></td>
-    <td width="50%"><img src="docs/screenshots/explorer.webp" alt="Explorador de universos" /></td>
+    <td width="50%"><img src="docs/screenshots/hero.webp" alt="Hero con el universo Matcha Ritual" /></td>
+    <td width="50%"><img src="docs/screenshots/explorer.webp" alt="Explorador de bebidas" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Apertura animada</sub></td>
-    <td align="center"><sub>Seis universos, un sorbo de distancia</sub></td>
+    <td align="center"><sub>Hero con un universo por bebida</sub></td>
+    <td align="center"><sub>Seis universos, a un sorbo de distancia</sub></td>
   </tr>
 </table>
 
-### Menú, personalizador y compra
+### Menú, personalizador y pedido
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/menu.webp" alt="Menú con filtros" /></td>
+    <td width="50%"><img src="docs/screenshots/menu.webp" alt="Menú con categorías" /></td>
     <td width="50%"><img src="docs/screenshots/customizer.webp" alt="Personalizador de Caramel Cloud" /></td>
   </tr>
   <tr>
@@ -143,18 +146,18 @@ Detrás de la parte visual hay un comercio completo: catálogo en Postgres, prec
     <td align="center"><sub>Personalizador con precio en vivo</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/bag.webp" alt="Bolsa" /></td>
-    <td width="50%"><img src="docs/screenshots/checkout.webp" alt="Checkout" /></td>
+    <td width="50%"><img src="docs/screenshots/bag.webp" alt="Bolsa con una bebida" /></td>
+    <td width="50%"><img src="docs/screenshots/checkout.webp" alt="Checkout: iniciar sesión para pedir" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Bolsa persistente</sub></td>
-    <td align="center"><sub>Checkout validado en el servidor</sub></td>
+    <td align="center"><sub>Checkout: se entra con la cuenta y la bolsa se guarda</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/thanks.webp" alt="Confirmación de pedido" /></td>
+    <td colspan="2"><img src="docs/screenshots/signup.webp" alt="Crear cuenta" /></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><sub>Confirmación con número de pedido oficial</sub></td>
+    <td colspan="2" align="center"><sub>Crear cuenta</sub></td>
   </tr>
 </table>
 
@@ -162,39 +165,28 @@ Detrás de la parte visual hay un comercio completo: catálogo en Postgres, prec
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/mobile-home.webp" alt="Inicio en móvil" /></td>
-    <td><img src="docs/screenshots/mobile-menu.webp" alt="Menú en móvil" /></td>
-    <td><img src="docs/screenshots/mobile-bag.webp" alt="Bolsa en móvil" /></td>
-    <td><img src="docs/screenshots/mobile-signin.webp" alt="Inicio de sesión antes del checkout" /></td>
-    <td><img src="docs/screenshots/mobile-account.webp" alt="Mis pedidos" /></td>
+    <td><img src="docs/screenshots/mobile-home.webp" alt="Inicio en el teléfono" /></td>
+    <td><img src="docs/screenshots/mobile-explorer.webp" alt="Explorador de bebidas en el teléfono" /></td>
+    <td><img src="docs/screenshots/mobile-menu.webp" alt="Menú en el teléfono" /></td>
+    <td><img src="docs/screenshots/mobile-customizer.webp" alt="Personalizador de Strawberry Crush en el teléfono" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Hero con swipe</sub></td>
+    <td align="center"><sub>Bebidas</sub></td>
     <td align="center"><sub>Menú</sub></td>
+    <td align="center"><sub>Personalizador</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/mobile-bag.webp" alt="Bolsa en el teléfono" /></td>
+    <td><img src="docs/screenshots/mobile-checkout.webp" alt="Checkout en el teléfono: iniciar sesión" /></td>
+    <td><img src="docs/screenshots/mobile-signup.webp" alt="Crear cuenta en el teléfono" /></td>
+    <td></td>
+  </tr>
+  <tr>
     <td align="center"><sub>Bolsa</sub></td>
-    <td align="center"><sub>Login para pedir</sub></td>
-    <td align="center"><sub>Mis pedidos</sub></td>
-  </tr>
-</table>
-
-### Panel de administración
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/admin-overview.webp" alt="Resumen del panel" /></td>
-    <td width="50%"><img src="docs/screenshots/admin-orders.webp" alt="Cola de pedidos" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Resumen</sub></td>
-    <td align="center"><sub>Cola de pedidos</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/admin-order-detail.webp" alt="Detalle de pedido" /></td>
-    <td width="50%"><img src="docs/screenshots/admin-product-edit.webp" alt="Edición de producto y su universo" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Detalle con línea de tiempo</sub></td>
-    <td align="center"><sub>Producto y editor de universo</sub></td>
+    <td align="center"><sub>Entrar para pedir</sub></td>
+    <td align="center"><sub>Crear cuenta</sub></td>
+    <td></td>
   </tr>
 </table>
 
@@ -400,6 +392,14 @@ docs/                  arquitectura, marca, auditoría, inventario de recursos y
 - [Auditoría inicial](docs/AUDIT.md)
 - [Inventario de recursos](docs/ASSET_INVENTORY.md)
 - [Despliegue](docs/DEPLOYMENT.md)
+
+---
+
+## Derechos de autor
+
+© 2026 Antonella Dev. Todos los derechos reservados.
+
+NECTAR es un proyecto privado. El código, el diseño, la marca, los textos y las imágenes de este repositorio no tienen licencia abierta: no se pueden copiar, modificar, distribuir ni usar sin permiso escrito de la titular. Los detalles están en [LICENSE](LICENSE).
 
 ---
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./LoginForm";
 import { Drop } from "@/components/brand/Logo";
+import { Copyright } from "@/components/site/Copyright";
 
 export const metadata: Metadata = { title: "Admin sign in", robots: { index: false, follow: false } };
 
@@ -14,6 +15,7 @@ export default function LoginPage() {
         <p className="mt-2 text-cream/60">Sign in with your NECTAR staff account.</p>
         <LoginForm />
       </div>
+      <Copyright className="absolute inset-x-0 bottom-6 text-center text-xs text-cream/45" />
     </main>
   );
 }

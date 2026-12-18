@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AdminNav, type NavItem } from "@/components/admin/AdminNav";
 import { getStaff, hasRole } from "@/lib/admin/auth";
 import { signOut } from "../actions-auth";
+import { Copyright } from "@/components/site/Copyright";
 
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · NECTAR admin" }, robots: { index: false, follow: false } };
 
@@ -34,7 +35,12 @@ async function Gate({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AdminNav items={NAV.filter((n) => hasRole(staff, n.min))} user={{ name: staff.displayName, role: staff.role }} signOut={signOut} />
-      <main className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-10">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-10">{children}</main>
+        <footer className="border-t border-ink/10 px-5 py-5 text-xs text-ink/45 md:px-10">
+          <Copyright />
+        </footer>
+      </div>
     </>
   );
 }
