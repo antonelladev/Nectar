@@ -152,6 +152,8 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
       gsap.set(inn, { autoAlpha: 1, zIndex: 2 });
       gsap.set(out, { zIndex: 1 });
 
+      // Phones: no animated blur (a full repaint every frame on mobile GPUs).
+      const lite = window.matchMedia("(max-width: 767px)").matches;
       const tl = gsap.timeline({
         defaults: { overwrite: "auto" },
         onComplete: () => {
@@ -165,7 +167,7 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
       // 1. Radial colour expansion of the incoming universe.
       tl.fromTo(q(inn, "[data-bg]"), { clipPath: `circle(0% at ${origin})` }, { clipPath: `circle(150% at ${origin})`, duration: 1.3, ease: "power3.inOut" }, 0);
       // 2. Outgoing beverage leaves in the direction of travel.
-      tl.to(q(out, "[data-cup-move]"), { x: -dir * vw * 0.42, rotation: -dir * 16, scale: 0.78, autoAlpha: 0, filter: "blur(6px)", duration: 0.85, ease: "power3.in" }, 0);
+      tl.to(q(out, "[data-cup-move]"), { x: -dir * vw * 0.42, rotation: -dir * 16, scale: 0.78, autoAlpha: 0, ...(lite ? {} : { filter: "blur(6px)" }), duration: 0.85, ease: "power3.in" }, 0);
       tl.to(q(out, "[data-letter]"), { xPercent: -dir * 40, autoAlpha: 0, duration: 0.6, ease: "power2.in", stagger: { each: 0.025, from: dir > 0 ? "start" : "end" } }, 0);
       tl.to(outParticles, {
         x: (_i, el) => awayX(el) * vw * 0.35 - dir * vw * 0.25,
@@ -178,8 +180,8 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
       tl.call(() => { setInfoIndex(next); applyNavColors(universes[next]); }, [], 0.45);
       // 4. Incoming typography, beverage and ingredients.
       tl.fromTo(q(inn, "[data-letter]"), { yPercent: 105, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1.05, ease: "expo.out", stagger: { each: 0.045, from: dir > 0 ? "start" : "end" } }, 0.4);
-      tl.fromTo(q(inn, "[data-cup-move]"), { x: dir * vw * 0.45, rotation: dir * 14, scale: 0.8, autoAlpha: 0, filter: "blur(4px)" },
-        { x: 0, rotation: 0, scale: 1, autoAlpha: 1, filter: "blur(0px)", duration: 1.35, ease: "expo.out" }, 0.42);
+      tl.fromTo(q(inn, "[data-cup-move]"), { x: dir * vw * 0.45, rotation: dir * 14, scale: 0.8, autoAlpha: 0, ...(lite ? {} : { filter: "blur(4px)" }) },
+        { x: 0, rotation: 0, scale: 1, autoAlpha: 1, ...(lite ? {} : { filter: "blur(0px)" }), duration: 1.35, ease: "expo.out" }, 0.42);
       tl.fromTo(inParticles, {
         x: (_i, el) => dir * vw * 0.3 + awayX(el) * 160,
         y: (_i, el) => awayY(el) * 160 + 40,
@@ -413,7 +415,7 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
     >
       <div data-bg className="grain absolute inset-0 overflow-hidden" style={{ background: `radial-gradient(115% 85% at 50% 42%, ${theme.colors.secondary} 0%, ${theme.colors.primary} 52%, ${theme.colors.surface} 100%)` }}>
         {theme.background && (
-          <Image src={theme.background} alt="" fill priority={priority} sizes="100vw" className="scale-110 object-cover opacity-45 mix-blend-soft-light blur-[2px]" />
+          <Image src={theme.background} alt="" fill priority={priority} sizes="100vw" className="scale-110 object-cover opacity-45 mix-blend-soft-light md:blur-[2px]" />
         )}
         <div className="absolute left-1/2 top-[46%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-[80px]" style={{ background: theme.colors.accent }} />
       </div>
@@ -433,7 +435,7 @@ function Stage({ product, particles, priority, hidden, initiallyVisible, ref }: 
           <div data-depth={DEPTH.cup} className="h-full">
           <div data-cup-move className="relative h-full">
             <div data-cup-shadow aria-hidden="true" className="absolute -bottom-[2%] left-1/2 h-[6%] w-[46%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-xl" />
-            <div data-cup-float className="h-full">
+            <div data-cup-float className="h-full will-change-transform">
               <div data-cup-tilt className="h-full">
                 <Image
                   src={product.image}
@@ -477,10 +479,11 @@ function ParticleLayer({ items, depth }: { items: PlacedParticle[]; depth: numbe
             data-spin={p.spin}
             data-duration={p.duration}
             data-delay={p.delay}
+            className="will-change-transform"
             style={{ rotate: `${p.rotate}deg`, filter: p.blur ? `blur(${p.blur}px)` : undefined, opacity: p.opacity }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.src} alt="" draggable={false} decoding="async" className="h-auto w-full drop-shadow-[0_18px_24px_rgba(0,0,0,0.25)]" />
+            <img src={p.src} alt="" draggable={false} decoding="async" className="h-auto w-full md:drop-shadow-[0_18px_24px_rgba(0,0,0,0.25)]" />
           </div>
           </div>
         </div>

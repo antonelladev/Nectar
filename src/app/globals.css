@@ -105,6 +105,9 @@ body {
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Phones: the film grain is barely visible but blends over the whole hero on every frame. */
+@media (max-width: 767px) { .grain::after { display: none; } }
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {

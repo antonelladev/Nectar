@@ -28,10 +28,12 @@ export function Intro({ tagline }: { tagline: string }) {
     if (seen || reduced) return;
     try { sessionStorage.setItem(KEY, "1"); } catch {}
     document.body.style.overflow = "hidden";
+    let cancelled = false;
 
     const ctx = gsap.context(() => {
       const w = window.innerWidth;
       const tl = gsap.timeline({
+        paused: true,
         defaults: { ease: "expo.out" },
         onComplete: () => { document.body.style.overflow = ""; document.documentElement.dataset.intro = "seen"; setDone(true); },
       });
@@ -53,8 +55,11 @@ export function Intro({ tagline }: { tagline: string }) {
         .to("[data-i-content]", { scale: 1.06, autoAlpha: 0, duration: 0.32, ease: "power2.in" }, 1.46)
         .to("[data-i-splash]", { autoAlpha: 0, xPercent: 20, duration: 0.32, ease: "power2.in" }, 1.46)
         .fromTo(el, { clipPath: "circle(150% at 50% 50%)" }, { clipPath: "circle(0% at 50% 48%)", duration: 0.5, ease: "power3.inOut" }, 1.55);
+      // Start once the splash is decoded (at most 600 ms), so it never pops in half-loaded on a slow phone.
+      const splash = el.querySelector<HTMLImageElement>("[data-i-splash]");
+      Promise.race([splash?.decode().catch(() => {}), new Promise((r) => setTimeout(r, 600))]).then(() => { if (!cancelled) tl.play(); });
     }, el);
-    return () => { ctx.revert(); document.body.style.overflow = ""; };
+    return () => { cancelled = true; ctx.revert(); document.body.style.overflow = ""; };
   }, []);
 
   const skip = () => {
@@ -80,13 +85,13 @@ export function Intro({ tagline }: { tagline: string }) {
       {/* 2. Transparent milk splash */}
       { }
       <div className="pointer-events-none absolute inset-0 grid place-items-center">
-        <img data-i-splash src="/assets/intro/milk-splash.webp" alt="" className="w-[min(150vw,1100px)] opacity-0" />
+        <img data-i-splash src="/assets/intro/milk-splash.webp" alt="" decoding="async" className="w-[min(150vw,1100px)] opacity-0 will-change-transform" />
       </div>
 
-      {/* 3. Ingredient burst */}
+      {/* 3. Ingredient burst (half the particles and no shadows on phones, to keep it at full frame rate) */}
       {PARTICLES.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} data-i-p src={src} alt="" className="pointer-events-none absolute left-1/2 top-1/2 w-[var(--pw)] -translate-x-1/2 -translate-y-1/2 opacity-0" style={{ filter: "drop-shadow(0 6px 10px rgb(29 33 24 / 0.18))", ["--pw" as string]: `${5 + ((i * 37) % 11)}vmin` }} />
+        <img key={src} data-i-p src={src} alt="" decoding="async" className={`pointer-events-none absolute left-1/2 top-1/2 w-[var(--pw)] -translate-x-1/2 -translate-y-1/2 opacity-0 will-change-transform md:drop-shadow-[0_6px_10px_rgb(29_33_24/0.18)] ${i % 2 ? "max-md:hidden" : ""}`} style={{ ["--pw" as string]: `${5 + ((i * 37) % 11)}vmin` }} />
       ))}
 
       {/* 4. Logo and tagline */}

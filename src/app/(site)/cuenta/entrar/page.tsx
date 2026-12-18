@@ -9,13 +9,12 @@ export default function AccountEntryPage({ searchParams }: PageProps<"/cuenta/en
   return (
     <>
       <NavTone fg="#1d2118" bg="#e6ebd8" />
-      <main className="mx-auto max-w-md px-5 pb-24 pt-32 md:pt-40">
-        <p className="eyebrow text-forest-600">Your NECTAR</p>
-        <h1 className="display mt-3 text-6xl md:text-7xl">Welcome back.</h1>
-        <p className="serif-accent mt-2 text-2xl text-forest-600">Every order, in one place.</p>
-        <Suspense fallback={null}>
-          <Mode searchParams={searchParams} />
-        </Suspense>
+      <main className="min-h-[100svh] bg-cream px-5 pb-20 pt-28 md:pt-40">
+        <div className="mx-auto max-w-md">
+          <Suspense fallback={<Intro mode="signin" />}>
+            <Mode searchParams={searchParams} />
+          </Suspense>
+        </div>
       </main>
     </>
   );
@@ -25,5 +24,22 @@ async function Mode({ searchParams }: { searchParams: PageProps<"/cuenta/entrar"
   const sp = await searchParams;
   const mode = sp.modo === "registro" ? "signup" : "signin";
   // key: switching modes by client navigation must remount the form, or useActionState keeps the previous action.
-  return <AuthForm key={mode} mode={mode} />;
+  return (
+    <>
+      <Intro mode={mode} />
+      <AuthForm key={mode} mode={mode} />
+    </>
+  );
+}
+
+function Intro({ mode }: { mode: "signin" | "signup" }) {
+  return (
+    <header>
+      <p className="eyebrow text-forest-600">Your NECTAR</p>
+      <h1 className="display mt-3 text-[clamp(3rem,14vw,4.5rem)] leading-[0.9]">{mode === "signup" ? "Join NECTAR." : "Welcome back."}</h1>
+      <p className="serif-accent mt-3 text-xl text-forest-600 md:text-2xl">
+        {mode === "signup" ? "Keep every order in one place." : "Every order, in one place."}
+      </p>
+    </header>
+  );
 }

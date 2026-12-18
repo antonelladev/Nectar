@@ -120,8 +120,8 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
   const inputCls = "h-14 w-full rounded-2xl bg-white px-5 text-base ring-1 ring-ink/10 placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest-600 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-600";
 
   return (
-    <form onSubmit={submit} className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16" noValidate>
-      <div className="space-y-12">
+    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16" noValidate>
+      <div className="min-w-0 space-y-12">
         {!settings.orderingOpen && <p role="alert" className="rounded-2xl bg-red-50 p-5 font-semibold text-red-800">We are not taking orders right now. Please check back soon.</p>}
 
         <Step n={1} title="Your details">
@@ -139,8 +139,8 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
           <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Fulfilment">
             {([["pickup", "Pickup", "Collect at our counter", settings.pickupEnabled], ["delivery", "Delivery", settings.deliveryNotes ?? "To your door", settings.deliveryEnabled]] as const).map(([k, label, sub, enabled]) => (
               <button key={k} type="button" role="radio" aria-checked={fulfillment === k} disabled={!enabled} onClick={() => setFulfillment(k)}
-                className={`rounded-2xl p-5 text-left transition ${fulfillment === k ? "bg-forest text-cream" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"} disabled:opacity-40`}>
-                <span className="display block text-3xl">{label}</span>
+                className={`min-w-0 rounded-2xl p-4 text-left transition sm:p-5 ${fulfillment === k ? "bg-forest text-cream" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"} disabled:opacity-40`}>
+                <span className="display block text-2xl sm:text-3xl">{label}</span>
                 <span className="mt-1 block text-xs opacity-70">{enabled ? sub : "Not available right now"}</span>
               </button>
             ))}
@@ -205,7 +205,7 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
         </Step>
       </div>
 
-      <aside className="lg:sticky lg:top-28 lg:self-start">
+      <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start">
         <div className="rounded-[2rem] bg-white p-6 ring-1 ring-ink/5 md:p-8">
           <div className="flex items-baseline justify-between">
             <h2 className="display text-4xl">Your order</h2>
@@ -250,7 +250,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
     <section>
       <h2 className="mb-5 flex items-baseline gap-3">
         <span className="display text-2xl text-forest-600">{String(n).padStart(2, "0")}</span>
-        <span className="display text-4xl">{title}</span>
+        <span className="display text-3xl sm:text-4xl">{title}</span>
       </h2>
       {children}
     </section>
