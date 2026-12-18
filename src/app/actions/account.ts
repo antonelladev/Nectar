@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { serverClient } from "@/lib/supabase/server";
+import { SITE_URL } from "@/lib/env";
 
 export type AuthState = { ok: boolean; message: string } | undefined;
 
@@ -19,7 +20,7 @@ export async function signUp(_prev: AuthState, fd: FormData): Promise<AuthState>
   const { data, error } = await db.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { data: { full_name: name } },
+    options: { data: { full_name: name }, emailRedirectTo: `${SITE_URL}/auth/confirm` },
   });
   if (error) return { ok: false, message: /already/i.test(error.message) ? "That email already has an account. Sign in instead." : "We couldn't create the account. Please try again." };
   if (!data.session) return { ok: true, message: "Check your inbox to confirm your email, then sign in." };
