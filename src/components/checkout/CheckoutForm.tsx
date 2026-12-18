@@ -85,7 +85,7 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
   if (lines.length === 0) {
     return (
       <div className="py-24 text-center">
-        <p className="display text-[clamp(4rem,14vw,10rem)] leading-none text-forest-600/15">YOUR BAG IS EMPTY</p>
+        <p className="display text-[clamp(4rem,14vw,10rem)] leading-none text-forest-600/25">YOUR BAG IS EMPTY</p>
         <p className="serif-accent mt-2 text-3xl">Every great order starts with one sip.</p>
         <Link href="/menu" className="btn btn-dark mt-10">Explore the menu</Link>
       </div>

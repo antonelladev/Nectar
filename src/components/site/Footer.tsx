@@ -22,6 +22,7 @@ export async function Footer() {
             <li><Link className="hover:text-nectar" href="/#explorer">Our drinks</Link></li>
             <li><Link className="hover:text-nectar" href="/menu">Full menu</Link></li>
             <li><Link className="hover:text-nectar" href="/story">Our story</Link></li>
+            <li><Link className="hover:text-nectar" href="/cuenta">My account</Link></li>
             <li><Link className="hover:text-nectar" href="/checkout">Checkout</Link></li>
           </ul>
         </div>

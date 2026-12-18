@@ -1,6 +1,7 @@
 "use server";
 import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
+import { serverClient } from "@/lib/supabase/server";
 import { humanizeDbError } from "@/lib/errors";
 
 const DateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -40,7 +41,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { ok: false, error: issue.message, field: String(issue.path[0] ?? "") };
   }
   const o = parsed.data;
-  const { data, error } = await publicClient().rpc("place_order", {
+  // Session-aware client: a signed-in customer order is linked to their account (see the customer accounts migration).
+  const { data, error } = await (await serverClient()).rpc("place_order", {
     payload: {
       customer: { name: o.name, phone: o.phone },
       fulfillment: o.fulfillment,

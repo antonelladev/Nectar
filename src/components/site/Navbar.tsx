@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/#explorer", label: "Our Drinks" },
   { href: "/menu", label: "Menu" },
   { href: "/story", label: "Our Story" },
+  { href: "/cuenta", label: "Account" },
 ];
 
 export function Navbar() {

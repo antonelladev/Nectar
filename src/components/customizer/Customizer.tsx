@@ -106,7 +106,7 @@ export function Customizer({ product }: { product: Product }) {
               ))}
             </AnimatePresence>
 
-            <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center gap-2 md:inset-x-6 md:bottom-6">
+            <div className="absolute inset-x-3 bottom-3 flex flex-nowrap items-center gap-1.5 overflow-hidden md:inset-x-6 md:bottom-6 md:flex-wrap md:gap-2">
               {sizeOpt && <Badge>{sizeOpt.name}</Badge>}
               {milk && <Badge>{milk.name}</Badge>}
               {sweetness && <SweetMeter level={Number(sweetness.meta.level ?? 2)} label={sweetness.name} />}
@@ -162,7 +162,7 @@ export function Customizer({ product }: { product: Product }) {
             ))}
           </div>
 
-          <div className="sticky bottom-3 z-10 mt-12 rounded-[1.75rem] p-4 shadow-2xl md:p-5" style={{ background: c.surface }}>
+          <div className="z-10 mt-10 rounded-[1.75rem] p-4 shadow-2xl md:sticky md:bottom-3 md:mt-12 md:p-5" style={{ background: c.surface }}>
             <div className="flex items-center gap-3">
               <div className="flex items-center rounded-full ring-1 ring-[var(--u-text)]/30">
                 <button type="button" className="grid h-12 w-11 place-items-center text-xl" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">−</button>
