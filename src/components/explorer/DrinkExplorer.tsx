@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Product } from "@/lib/catalog/types";
@@ -18,7 +18,7 @@ type Content = { eyebrow?: string; title?: string; title_accent?: string; body?:
 export function DrinkExplorer({ products, content }: { products: Product[]; content: Content }) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const money = useMoney();
   const add = useCart((s) => s.add);
@@ -37,7 +37,16 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const onScroll = () => setProgress(track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth));
+    // Progress bar: written straight to the DOM once per frame. Setting React state here
+    // re-rendered every card on every scroll event, which made swiping stutter on phones.
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const p = track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth);
+      if (barRef.current) barRef.current.style.transform = `scaleX(${Math.max(0.12, Math.min(1, p))})`;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    paint();
     track.addEventListener("scroll", onScroll, { passive: true });
     let down = false, startX = 0, startLeft = 0, moved = false;
     const onDown = (e: PointerEvent) => {
@@ -58,6 +67,7 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
     window.addEventListener("pointerup", onUp);
     track.addEventListener("click", onClick, true);
     return () => {
+      cancelAnimationFrame(raf);
       track.removeEventListener("scroll", onScroll);
       track.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
@@ -94,7 +104,7 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
               <div className="relative ml-2 h-[2px] flex-1 overflow-hidden rounded bg-ink/10" aria-hidden="true">
-                <div className="absolute inset-y-0 left-0 bg-ink transition-[width] duration-300" style={{ width: `${Math.max(12, progress * 100)}%` }} />
+                <div ref={barRef} className="absolute inset-0 origin-left bg-ink transition-transform duration-300" style={{ transform: "scaleX(0.12)" }} />
               </div>
             </div>
           </div>
@@ -103,7 +113,7 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
 
       <ul
         ref={trackRef}
-        className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-6 md:mt-20 md:cursor-grab md:px-10 md:active:cursor-grabbing"
+        className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-6 md:gap-6 md:mt-20 md:cursor-grab md:px-10 md:active:cursor-grabbing"
         style={{ scrollPaddingInline: "clamp(1.25rem, 2.5vw, 2.5rem)" }}
         aria-label="Signature drinks"
       >
@@ -139,7 +149,7 @@ function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; i
       data-ex-card
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      className="group relative flex h-[min(82vh,44rem)] w-[min(86vw,30rem)] shrink-0 snap-start flex-col overflow-hidden rounded-[2rem]"
+      className="group relative flex h-[min(74svh,40rem)] w-[min(84vw,30rem)] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] md:h-[min(82vh,44rem)] md:rounded-[2rem]"
       style={{ background: `radial-gradient(120% 80% at 50% 30%, ${c.secondary}, ${c.primary} 60%, ${c.surface})`, color: c.text }}
     >
       <div className="grain pointer-events-none absolute inset-0" />
@@ -157,7 +167,7 @@ function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; i
       <div className="relative flex-1">
         {p.image ? (
           <div data-ex-cup className="absolute inset-x-0 bottom-0 top-[4%] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.04]">
-            <Image src={p.image} alt={`${p.name}, ${p.subtitle ?? ""}`} fill sizes="(max-width: 768px) 86vw, 30rem" className="object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]" />
+            <Image src={p.image} alt={`${p.name}, ${p.subtitle ?? ""}`} fill sizes="(max-width: 768px) 86vw, 30rem" className="object-contain md:drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]" />
           </div>
         ) : (
           <div className="absolute inset-0 grid place-items-center px-10 text-center">
@@ -167,14 +177,14 @@ function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; i
       </div>
       <div className="relative z-10 p-6 pt-2 md:p-7 md:pt-2">
         <p className="eyebrow opacity-75">{p.subtitle}</p>
-        <h3 className="display mt-1.5 text-5xl md:text-6xl">{p.name}</h3>
+        <h3 className="display mt-1.5 text-4xl md:text-6xl">{p.name}</h3>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed opacity-80">{p.description}</p>
         <div className="mt-5 flex gap-2.5">
-          <Link href={`/drinks/${p.slug}`} className="btn btn-ghost h-12 flex-1 px-4 text-[0.72rem]" style={{ color: c.text }}>
+          <Link href={`/drinks/${p.slug}`} className="btn btn-ghost h-12 flex-1 px-3 text-[0.66rem] tracking-[0.1em] sm:px-4 sm:text-[0.72rem]" style={{ color: c.text }}>
             Explore universe
           </Link>
           {!comingSoon && (
-            <button type="button" onClick={onAdd} disabled={!p.available} className="btn h-12 flex-1 px-4 text-[0.72rem]" style={{ background: c.text, color: c.primary }}>
+            <button type="button" onClick={onAdd} disabled={!p.available} className="btn h-12 flex-1 px-3 text-[0.66rem] tracking-[0.1em] sm:px-4 sm:text-[0.72rem]" style={{ background: c.text, color: c.primary }}>
               {p.available ? "Add to bag" : "Sold out"}
             </button>
           )}

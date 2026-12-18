@@ -117,11 +117,11 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
   };
 
   const fieldErr = (f: string) => (error?.field === f ? error.message : undefined);
-  const inputCls = "h-14 w-full rounded-2xl bg-white px-5 text-base ring-1 ring-ink/10 placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest-600 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-600";
+  const inputCls = "h-12 w-full rounded-xl bg-white px-4 sm:h-14 sm:rounded-2xl sm:px-5 text-base ring-1 ring-ink/10 placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-forest-600 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-600";
 
   return (
-    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16" noValidate>
-      <div className="min-w-0 space-y-12">
+    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16" noValidate>
+      <div className="min-w-0 space-y-9 sm:space-y-12">
         {!settings.orderingOpen && <p role="alert" className="rounded-2xl bg-red-50 p-5 font-semibold text-red-800">We are not taking orders right now. Please check back soon.</p>}
 
         <Step n={1} title="Your details">
@@ -139,8 +139,8 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
           <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Fulfilment">
             {([["pickup", "Pickup", "Collect at our counter", settings.pickupEnabled], ["delivery", "Delivery", settings.deliveryNotes ?? "To your door", settings.deliveryEnabled]] as const).map(([k, label, sub, enabled]) => (
               <button key={k} type="button" role="radio" aria-checked={fulfillment === k} disabled={!enabled} onClick={() => setFulfillment(k)}
-                className={`min-w-0 rounded-2xl p-4 text-left transition sm:p-5 ${fulfillment === k ? "bg-forest text-cream" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"} disabled:opacity-40`}>
-                <span className="display block text-2xl sm:text-3xl">{label}</span>
+                className={`min-w-0 rounded-xl p-3.5 text-left sm:rounded-2xl sm:p-5 transition sm:p-5 ${fulfillment === k ? "bg-forest text-cream" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"} disabled:opacity-40`}>
+                <span className="display block text-xl sm:text-3xl">{label}</span>
                 <span className="mt-1 block text-xs opacity-70">{enabled ? sub : "Not available right now"}</span>
               </button>
             ))}
@@ -159,9 +159,9 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="radiogroup" aria-label="Day">
             {days.map((d) => (
               <button key={d.key} type="button" role="radio" aria-checked={day === d.key} onClick={() => setDay(d.key)}
-                className={`shrink-0 rounded-2xl px-4 py-3 text-left transition ${day === d.key ? "bg-forest text-cream" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"}`}>
-                <span className="block text-sm font-bold">{d.label}</span>
-                <span className="block text-xs opacity-60">{d.sub}</span>
+                className={`shrink-0 rounded-xl px-3.5 py-2.5 text-left sm:rounded-2xl sm:px-4 sm:py-3 transition ${day === d.key ? "bg-forest text-cream" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"}`}>
+                <span className="block text-[0.8rem] font-bold sm:text-sm">{d.label}</span>
+                <span className="block text-[0.7rem] opacity-60 sm:text-xs">{d.sub}</span>
               </button>
             ))}
           </div>
@@ -169,7 +169,7 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
             {slots === null || loadingSlots ? (
               <p className="text-sm text-ink/50">Checking available times…</p>
             ) : slots.length === 0 ? (
-              <p className="rounded-2xl bg-white p-5 text-sm text-ink/60 ring-1 ring-ink/10">No times left for this day. Please choose another day.</p>
+              <p className="rounded-xl bg-white p-4 text-sm text-ink/60 ring-1 ring-ink/10 sm:rounded-2xl sm:p-5">No times left for this day. Please choose another day.</p>
             ) : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5" role="radiogroup" aria-label="Time">
                 {slots.map((s) => (
@@ -189,8 +189,8 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
           <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
             {paymentMethods.map((m) => (
               <button key={m.slug} type="button" role="radio" aria-checked={payment === m.slug} onClick={() => setPayment(m.slug)}
-                className={`rounded-2xl p-5 text-left transition ${payment === m.slug ? "bg-forest text-cream" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"}`}>
-                <span className="block font-bold">{m.name}</span>
+                className={`rounded-xl p-4 text-left transition sm:rounded-2xl sm:p-5 ${payment === m.slug ? "bg-forest text-cream" : "bg-white ring-1 ring-ink/10 hover:ring-ink/30"}`}>
+                <span className="block text-[0.95rem] font-bold sm:text-base">{m.name}</span>
                 {m.instructions && <span className="mt-1 block text-xs opacity-70">{m.instructions}</span>}
               </button>
             ))}
@@ -200,21 +200,21 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
 
         <Step n={5} title="Anything else?">
           <Field label="Notes (optional)">
-            <textarea className={`${inputCls} h-28 resize-none py-4`} maxLength={500} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Allergies, a name for the cup…" />
+            <textarea className={`${inputCls} h-24 resize-none py-3 sm:h-28 sm:py-4`} maxLength={500} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Allergies, a name for the cup…" />
           </Field>
         </Step>
       </div>
 
       <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-        <div className="rounded-[2rem] bg-white p-6 ring-1 ring-ink/5 md:p-8">
+        <div className="rounded-[1.5rem] bg-white p-5 ring-1 ring-ink/5 sm:rounded-[2rem] md:p-8">
           <div className="flex items-baseline justify-between">
-            <h2 className="display text-4xl">Your order</h2>
+            <h2 className="display text-3xl sm:text-4xl">Your order</h2>
             <span className={`text-xs font-semibold ${verified ? "text-forest-600" : "text-ink/40"}`}>{verified ? "✓ Prices confirmed" : "Confirming prices…"}</span>
           </div>
           <ul className="mt-6 divide-y divide-ink/10">
             {lines.map((l) => (
               <li key={l.key} className="flex gap-4 py-4">
-                <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl" style={{ background: l.color }}>
+                <div className="relative h-16 w-13 shrink-0 overflow-hidden rounded-lg sm:h-20 sm:w-16 sm:rounded-xl" style={{ background: l.color }}>
                   {l.image && <Image src={l.image} alt="" fill sizes="64px" className="object-contain p-0.5" />}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -231,11 +231,11 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
           <dl className="mt-4 space-y-2 border-t border-ink/10 pt-5 text-sm">
             <div className="flex justify-between"><dt className="text-ink/60">Subtotal</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>
             {fulfillment === "delivery" && <div className="flex justify-between"><dt className="text-ink/60">Delivery</dt><dd className="tabular-nums">{money(fee)}</dd></div>}
-            <div className="flex items-baseline justify-between pt-2"><dt className="eyebrow">Total</dt><dd className="display text-5xl tabular-nums">{money(total)}</dd></div>
+            <div className="flex items-baseline justify-between pt-2"><dt className="eyebrow">Total</dt><dd className="display text-4xl tabular-nums sm:text-5xl">{money(total)}</dd></div>
           </dl>
           {error && !error.field && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800">{error.message}</p>}
           {error?.field && <p role="alert" className="sr-only">{error.message}</p>}
-          <button type="submit" disabled={submitting || valid.length === 0 || !slot || belowMin || !settings.orderingOpen} className="btn btn-dark mt-6 h-14 w-full">
+          <button type="submit" disabled={submitting || valid.length === 0 || !slot || belowMin || !settings.orderingOpen} className="btn btn-dark mt-6 h-13 w-full sm:h-14">
             {submitting ? "Placing your order…" : `Confirm order · ${money(total)}`}
           </button>
           {!slot && <p className="mt-2 text-center text-xs text-ink/50">Choose a time to continue.</p>}
@@ -248,9 +248,9 @@ export function CheckoutForm({ settings, paymentMethods, daysAhead }: Props) {
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-5 flex items-baseline gap-3">
-        <span className="display text-2xl text-forest-600">{String(n).padStart(2, "0")}</span>
-        <span className="display text-3xl sm:text-4xl">{title}</span>
+      <h2 className="mb-4 flex items-baseline gap-2.5 sm:mb-5 sm:gap-3">
+        <span className="display text-lg text-forest-600 sm:text-2xl">{String(n).padStart(2, "0")}</span>
+        <span className="display text-[1.65rem] leading-none sm:text-4xl">{title}</span>
       </h2>
       {children}
     </section>
@@ -260,7 +260,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-ink/60">{label}</span>
+      <span className="mb-1.5 block text-[0.68rem] font-bold uppercase tracking-[0.14em] text-ink/60 sm:mb-2 sm:text-xs">{label}</span>
       {children}
       {error && <span className="mt-1.5 block text-sm text-red-700">{error}</span>}
     </label>

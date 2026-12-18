@@ -164,6 +164,7 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
         },
       });
 
+      if (lite) tl.timeScale(1.3);
       // 1. Radial colour expansion of the incoming universe.
       tl.fromTo(q(inn, "[data-bg]"), { clipPath: `circle(0% at ${origin})` }, { clipPath: `circle(150% at ${origin})`, duration: 1.3, ease: "power3.inOut" }, 0);
       // 2. Outgoing beverage leaves in the direction of travel.
@@ -220,13 +221,14 @@ export function Hero({ universes, content }: { universes: Product[]; content: He
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (!d?.active || d.id !== e.pointerId || busy.current) return;
+    if (!d?.active || d.id !== e.pointerId) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (!d.locked && Math.hypot(dx, dy) > 8) {
       d.locked = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       if (d.locked === "x") (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
-    if (d.locked !== "x" || reduced) return;
+    // While a swap is running, still recognise the swipe (go() queues it), just don't tilt.
+    if (d.locked !== "x" || reduced || busy.current) return;
     const stage = stageRefs.current[current.current];
     const cup = stage?.querySelector("[data-cup-tilt]");
     if (cup) gsap.to(cup, { x: dx * 0.22, rotation: gsap.utils.clamp(-9, 9, dx * 0.03), duration: 0.4, ease: "power3.out", overwrite: "auto" });

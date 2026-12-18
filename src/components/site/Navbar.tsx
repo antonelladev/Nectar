@@ -36,8 +36,7 @@ export function Navbar() {
       data-scrolled={scrolled}
     >
       <div
-        className={`absolute inset-0 -z-10 transition-opacity duration-500 ${scrolled ? "opacity-100" : "opacity-0"}`}
-        style={{ background: "color-mix(in oklab, var(--nav-bg, #f5f0e3) 72%, transparent)", backdropFilter: "blur(16px) saturate(1.4)" }}
+        className={`nav-surface absolute inset-0 -z-10 transition-opacity duration-500 ${scrolled ? "opacity-100" : "opacity-0"}`}
       />
       <nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 md:h-20 md:px-10" aria-label="Main">
         <Link href="/" className="text-[1.7rem] md:text-[2rem]" aria-label="NECTAR home">
