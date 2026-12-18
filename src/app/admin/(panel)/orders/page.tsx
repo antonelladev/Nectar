@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, Empty, PageHeader, StatusPill } from "@/components/admin/ui";
+import { Card, Empty, PageHeader, PaymentPill, StatusPill } from "@/components/admin/ui";
 import { requirePage } from "@/lib/admin/auth";
 import { getSettings } from "@/lib/catalog/queries";
 import { formatMoney } from "@/lib/pricing";
@@ -20,7 +20,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   const filter = FILTERS.find((f) => f.key === sp.status) ?? FILTERS[0];
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const settings = await getSettings();
-  let query = db.from("orders").select("id, number, customer_name, customer_phone, fulfillment, scheduled_for, status, total, created_at, order_items(quantity)").order("scheduled_for", { ascending: filter.key === "open" }).limit(200);
+  let query = db.from("orders").select("id, number, customer_name, customer_phone, fulfillment, scheduled_for, status, payment_status, total, created_at, order_items(quantity)").order("scheduled_for", { ascending: filter.key === "open" }).limit(200);
   if (filter.statuses.length) query = query.in("status", filter.statuses);
   if (q) query = query.or(`number.ilike.%${q.replace(/[%,()]/g, "")}%,customer_name.ilike.%${q.replace(/[%,()]/g, "")}%,customer_phone.ilike.%${q.replace(/[%,()]/g, "")}%`);
   const { data: orders } = await query;
@@ -54,7 +54,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
                     <td className="px-2"><span className="capitalize">{o.fulfillment}</span><span className="block text-xs text-ink/50">{fmt.format(new Date(o.scheduled_for))}</span></td>
                     <td className="px-2 tabular-nums">{(o.order_items as { quantity: number }[]).reduce((s, i) => s + i.quantity, 0)}</td>
                     <td className="px-2 font-semibold tabular-nums">{formatMoney(Number(o.total), settings.currency, settings.locale)}</td>
-                    <td className="px-2"><StatusPill status={o.status} /></td>
+                    <td className="px-2"><span className="flex flex-wrap gap-1"><StatusPill status={o.status} /><PaymentPill status={o.payment_status} /></span></td>
                   </tr>
                 ))}
               </tbody>

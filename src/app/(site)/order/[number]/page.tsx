@@ -25,5 +25,5 @@ async function OrderContent({ params, searchParams }: PageProps<"/order/[number]
     getSettings(),
   ]);
   if (error || !data) notFound();
-  return <ThankYou order={data as PublicOrder} timezone={settings.timezone} locale={settings.locale} />;
+  return <ThankYou order={data as PublicOrder} token={token.data} timezone={settings.timezone} locale={settings.locale} />;
 }

@@ -12,3 +12,5 @@ export function normalizeBoMobile(input: string): string | null {
 }
 
 export const BO_MOBILE_HINT = "Enter a Bolivian mobile number: 8 digits starting with 6 or 7.";
+export const BO_MOBILE_HINT_ES = "Escribe un celular boliviano: 8 dígitos que empiecen con 6 o 7.";
+export const boMobileHint = (lang: "es" | "en") => (lang === "es" ? BO_MOBILE_HINT_ES : BO_MOBILE_HINT);

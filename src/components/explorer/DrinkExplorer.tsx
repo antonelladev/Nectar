@@ -9,6 +9,8 @@ import { lineFromSelection } from "@/lib/cart/fromProduct";
 import { useCart } from "@/lib/cart/store";
 import { useMoney } from "@/components/site/StoreProvider";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { T, Tx } from "@/components/i18n/T";
+import { useT } from "@/lib/i18n/client";
 
 type Content = { eyebrow?: string; title?: string; title_accent?: string; body?: string };
 
@@ -19,6 +21,7 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
   const reduced = useReducedMotion();
   const money = useMoney();
   const add = useCart((s) => s.add);
+  const { t } = useT();
 
   // Reveal on scroll. IntersectionObserver instead of ScrollTrigger: once registered, ScrollTrigger
   // keeps a requestAnimationFrame loop running forever, which costs every phone a main-thread frame.
@@ -119,19 +122,19 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
         <div data-ex-head className="grid items-end gap-8 md:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="eyebrow text-forest-600">{content.eyebrow ?? "Drink explorer"}</p>
+            <p className="eyebrow text-forest-600"><Tx>{content.eyebrow ?? "Drink explorer"}</Tx></p>
             <h2 id="explorer-title" className="mt-4 text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.85]">
-              <span className="display block">{content.title ?? "Six universes."}</span>
-              <span className="serif-accent block text-forest-600">{content.title_accent ?? "One sip away."}</span>
+              <span className="display block"><Tx>{content.title ?? "Six universes."}</Tx></span>
+              <span className="serif-accent block text-forest-600"><Tx>{content.title_accent ?? "One sip away."}</Tx></span>
             </h2>
           </div>
           <div className="md:pb-4">
-            <p className="max-w-md text-lg leading-relaxed text-ink/70">{content.body}</p>
+            <p className="max-w-md text-lg leading-relaxed text-ink/70"><Tx>{content.body}</Tx></p>
             <div className="mt-8 hidden items-center gap-4 md:flex">
-              <button type="button" onClick={() => scrollBy(-1)} aria-label="Scroll drinks left" className="grid h-14 w-14 place-items-center rounded-full ring-1 ring-ink/20 transition hover:bg-ink hover:text-cream">
+              <button type="button" onClick={() => scrollBy(-1)} aria-label={t("explorer.left")} className="grid h-14 w-14 place-items-center rounded-full ring-1 ring-ink/20 transition hover:bg-ink hover:text-cream">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="-scale-x-100"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
-              <button type="button" onClick={() => scrollBy(1)} aria-label="Scroll drinks right" className="grid h-14 w-14 place-items-center rounded-full ring-1 ring-ink/20 transition hover:bg-ink hover:text-cream">
+              <button type="button" onClick={() => scrollBy(1)} aria-label={t("explorer.right")} className="grid h-14 w-14 place-items-center rounded-full ring-1 ring-ink/20 transition hover:bg-ink hover:text-cream">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
               <div className="relative ml-2 h-[2px] flex-1 overflow-hidden rounded bg-ink/10" aria-hidden="true">
@@ -141,7 +144,7 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
           </div>
         </div>
         <p className="mt-6 flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-forest-600 md:hidden" aria-hidden="true">
-          Swipe to explore
+          <T k="explorer.swipe" />
           <span className="swipe-hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         </p>
       </div>
@@ -150,7 +153,7 @@ export function DrinkExplorer({ products, content }: { products: Product[]; cont
         ref={trackRef}
         className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-6 md:gap-6 md:mt-20 md:cursor-grab md:px-10 md:active:cursor-grabbing"
         style={{ scrollPaddingInline: "clamp(1.25rem, 2.5vw, 2.5rem)" }}
-        aria-label="Signature drinks"
+        aria-label={t("explorer.list")}
       >
         {products.map((p, i) => (
           <ExplorerCard key={p.id} product={p} index={i} price={money(unitPrice(p, defaultSelection(p)))} onAdd={() => add(lineFromSelection(p, defaultSelection(p)))} />
@@ -165,6 +168,7 @@ function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; i
   const cardRef = useRef<HTMLLIElement>(null);
   const c = p.theme.colors;
   const comingSoon = !p.image;
+  const { tx } = useT();
 
   const onMove = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || !cardRef.current) return;
@@ -194,7 +198,7 @@ function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; i
       <div className="relative z-10 flex items-start justify-between p-6 md:p-7">
         <span className="display text-3xl tabular-nums opacity-80">{String(index + 1).padStart(2, "0")}</span>
         {comingSoon ? (
-          <span className="glass rounded-full px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-[0.2em]">Coming soon</span>
+          <span className="glass rounded-full px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-[0.2em]"><T k="product.comingSoon" /></span>
         ) : (
           <span className="glass rounded-full px-3 py-1.5 text-sm font-bold tabular-nums">{price}</span>
         )}
@@ -202,25 +206,25 @@ function ExplorerCard({ product: p, index, price, onAdd }: { product: Product; i
       <div className="relative flex-1">
         {p.image ? (
           <div data-ex-cup className="absolute inset-x-0 bottom-0 top-[4%] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.04]">
-            <Image src={p.image} alt={`${p.name}, ${p.subtitle ?? ""}`} fill sizes="(max-width: 768px) 86vw, 30rem" className="object-contain md:drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]" />
+            <Image src={p.image} alt={`${p.name}, ${tx(p.subtitle)}`} fill sizes="(max-width: 768px) 86vw, 30rem" className="object-contain md:drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]" />
           </div>
         ) : (
           <div className="absolute inset-0 grid place-items-center px-10 text-center">
-            <p className="serif-accent text-3xl leading-tight opacity-90">A new universe is being poured.</p>
+            <p className="serif-accent text-3xl leading-tight opacity-90"><T k="explorer.pouring" /></p>
           </div>
         )}
       </div>
       <div className="relative z-10 p-6 pt-2 md:p-7 md:pt-2">
-        <p className="eyebrow opacity-75">{p.subtitle}</p>
+        <p className="eyebrow opacity-75"><Tx>{p.subtitle}</Tx></p>
         <h3 className="display mt-1.5 text-4xl md:text-6xl">{p.name}</h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed opacity-80">{p.description}</p>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed opacity-80"><Tx>{p.description}</Tx></p>
         <div className="mt-5 flex gap-2.5">
           <Link href={`/drinks/${p.slug}`} className="btn btn-ghost h-12 flex-1 px-3 text-[0.66rem] tracking-[0.1em] sm:px-4 sm:text-[0.72rem]" style={{ color: c.text }}>
-            Customize
+            <T k="product.customize" />
           </Link>
           {!comingSoon && (
             <button type="button" onClick={onAdd} disabled={!p.available} className="btn h-12 flex-1 px-3 text-[0.66rem] tracking-[0.1em] sm:px-4 sm:text-[0.72rem]" style={{ background: c.text, color: c.primary }}>
-              {p.available ? "Add to bag" : "Sold out"}
+              <T k={p.available ? "product.add" : "product.soldOut"} />
             </button>
           )}
         </div>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product, Promotion } from "@/lib/catalog/types";
+import { T, Tx } from "@/components/i18n/T";
 
 // Stats were removed on purpose: figures like "100%" or "4 min" had nothing to back them.
 type Content = { title?: string; accent?: string; body?: string };
@@ -11,25 +12,25 @@ export function Manifesto({ content, products, promotion }: { content: Content; 
     <section className="relative overflow-hidden bg-sage py-24 text-ink md:py-36" aria-labelledby="manifesto-title">
       <div className="mx-auto grid max-w-[1600px] gap-16 px-5 md:grid-cols-2 md:px-10">
         <div>
-          <p className="eyebrow text-forest-600">The NECTAR way</p>
+          <p className="eyebrow text-forest-600"><T k="manifesto.eyebrow" /></p>
           <h2 id="manifesto-title" className="mt-5 text-[clamp(3rem,7vw,6.5rem)] leading-[0.88]">
-            <span className="display block">{content.title}</span>
-            <span className="serif-accent block text-forest-600">{content.accent}</span>
+            <span className="display block"><Tx>{content.title}</Tx></span>
+            <span className="serif-accent block text-forest-600"><Tx>{content.accent}</Tx></span>
           </h2>
-          <p className="mt-8 max-w-lg text-lg leading-relaxed text-ink/70">{content.body}</p>
+          <p className="mt-8 max-w-lg text-lg leading-relaxed text-ink/70"><Tx>{content.body}</Tx></p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/menu" className="btn bg-cream text-forest hover:-translate-y-0.5">See the full menu</Link>
-            <Link href="/story" className="btn text-ink ring-1 ring-ink/30 hover:ring-ink">Our story</Link>
+            <Link href="/menu" className="btn bg-cream text-forest hover:-translate-y-0.5"><T k="manifesto.menu" /></Link>
+            <Link href="/story" className="btn text-ink ring-1 ring-ink/30 hover:ring-ink"><T k="manifesto.story" /></Link>
           </div>
         </div>
         <div className="flex flex-col justify-end gap-12">
           {promotion && (
             <div className="relative overflow-hidden rounded-[2rem] bg-ivory/60 p-6 ring-1 ring-ink/10 md:p-8">
-              <p className="eyebrow text-forest-600">Now pouring</p>
-              <p className="display mt-3 text-4xl md:text-5xl">{promotion.title}</p>
-              {promotion.body && <p className="mt-3 max-w-sm text-ink/70">{promotion.body}</p>}
+              <p className="eyebrow text-forest-600"><T k="manifesto.now" /></p>
+              <p className="display mt-3 text-4xl md:text-5xl"><Tx>{promotion.title}</Tx></p>
+              {promotion.body && <p className="mt-3 max-w-sm text-ink/70"><Tx>{promotion.body}</Tx></p>}
               {promotion.ctaHref && promotion.ctaLabel && (
-                <Link href={promotion.ctaHref} className="btn mt-6 bg-nectar text-ink hover:-translate-y-0.5">{promotion.ctaLabel}</Link>
+                <Link href={promotion.ctaHref} className="btn mt-6 bg-nectar text-ink hover:-translate-y-0.5"><Tx>{promotion.ctaLabel}</Tx></Link>
               )}
             </div>
           )}

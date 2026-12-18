@@ -158,4 +158,8 @@ body {
 
 /* The intro overlay never shows twice in a session, and never for reduced-motion users. */
 html[data-intro="seen"] [data-intro-overlay] { display: none; }
+
+/* Language: every translated text is rendered in both languages; show the one matching <html lang> (see lib/i18n). */
+html:not([lang="en"]) [data-lang="en"],
+html[lang="en"] [data-lang="es"] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { [data-intro-overlay] { display: none; } }
