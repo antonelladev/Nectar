@@ -92,7 +92,7 @@ export async function savePromotion(_prev: ActionResult, fd: FormData): Promise<
   const parsed = PromoForm.safeParse({
     id: opt(fd.get("id")), title: fd.get("title"), body: opt(fd.get("body")), cta_label: opt(fd.get("cta_label")), cta_href: opt(fd.get("cta_href")),
     starts_at: opt(fd.get("starts_at")), ends_at: opt(fd.get("ends_at")), image_path: opt(fd.get("image_path")),
-    active: fd.get("active") === "on", sort_order: fd.get("sort_order") || 0, kind: fd.get("kind") || "in_person", qr_expires_on: opt(fd.get("qr_expires_on")) ?? null,
+    active: fd.get("active") === "on", sort_order: fd.get("sort_order") || 0,
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const { id, ...p } = parsed.data;
@@ -166,6 +166,7 @@ export async function savePaymentMethod(_prev: ActionResult, fd: FormData): Prom
   const parsed = PaymentForm.safeParse({
     id: opt(fd.get("id")), name: fd.get("name"), slug: fd.get("slug"), instructions: opt(fd.get("instructions")),
     active: fd.get("active") === "on", sort_order: fd.get("sort_order") || 0,
+    kind: opt(fd.get("kind")) ?? "in_person", qr_expires_on: opt(fd.get("qr_expires_on")) ?? null,
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const { id, ...row } = parsed.data;
