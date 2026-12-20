@@ -27,9 +27,14 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(to);
   }
   if (data.user && isLogin) {
-    const to = request.nextUrl.clone();
-    to.pathname = "/admin";
-    return NextResponse.redirect(to);
+    // Customers share Supabase Auth with staff. Only send active staff on to the panel;
+    // otherwise /admin/login -> /admin -> (layout: not staff) -> /admin/login loops forever.
+    const { data: staff } = await supabase.from("staff_members").select("active").eq("user_id", data.user.id).maybeSingle();
+    if (staff?.active) {
+      const to = request.nextUrl.clone();
+      to.pathname = "/admin";
+      return NextResponse.redirect(to);
+    }
   }
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
